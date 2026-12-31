@@ -6,7 +6,9 @@ import { StoryReader } from "@/components/reader/story-reader";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { studioRoutes } from "@/config/site";
-import type { Consequences, StoryNarrative } from "@/engine/narrative/types";
+import { knowledgeSourceLabels } from "@/config/labels";
+import { clampVariable } from "@/engine/memory";
+import type { Consequences, KnowledgeSource, StoryNarrative } from "@/engine/narrative/types";
 import type { StoryProgress } from "@/engine/progression";
 import { getAffinity, initialRelationships } from "@/engine/relationships";
 import { clampStat, getStat } from "@/engine/stats";
@@ -17,7 +19,7 @@ import { collectFlags } from "@/studio/script";
 import { checkPreview, previewNarrative } from "@/studio/validation";
 import { useStudio } from "./context";
 import { IssueList, issueLocation } from "./editor/publication-tab";
-import { Btn, Check, Loaded, Modal, NumberInput, Panel, SelectInput, useResource } from "./ui";
+import { Btn, Check, Loaded, Modal, NumberInput, Panel, SelectInput, TextInput, useResource } from "./ui";
 
 const Frame = ({ children }: { children: ReactNode }) => <main className="grid min-h-dvh place-items-center p-5"><div className="w-full max-w-2xl">{children}</div></main>;
 
@@ -113,11 +115,15 @@ function Preview({ doc, requested, sceneId, nodeId }: { doc: StudioStory; reques
 function Settings({ doc, initial, onClose, onLaunch }: { doc: StudioStory; initial: Setup; onClose: () => void; onLaunch: (s: Setup) => void }) {
   const [chapterId, setChapter] = useState(initial.chapterId);
   const [carry, setCarry] = useState<Partial<Consequences>>(initial.carryOver);
-  const { stats, relationshipStats, initialRelationships: base } = doc.rules;
+  const { stats, relationshipStats, initialRelationships: base, variables, events, facts } = doc.rules;
   const relations = { ...initialRelationships(relationshipStats, base), ...carry.relationships };
   const flags = [...new Set([...doc.rules.flags.map((f) => f.id), ...collectFlags(doc.chapters.flatMap((c) => c.script ?? []))])];
   const locked = doc.chapters.flatMap((c) => Object.values(c.script?.scenes ?? {})).filter((s) => s.locked);
   const characters = doc.characters.filter((c) => !c.isPlayable || base[c.id]);
+  const setKnowledge = (characterId: string, factId: string, source: string) => {
+    const rest = (carry.knowledge ?? []).filter((k) => !(k.characterId === characterId && k.factId === factId));
+    setCarry({ ...carry, knowledge: source ? [...rest, { characterId, factId, source: source as KnowledgeSource }] : rest });
+  };
 
   return (
     <Modal wide title="Réglages de l'aperçu" onClose={onClose} footer={
@@ -137,10 +143,58 @@ function Settings({ doc, initial, onClose, onLaunch }: { doc: StudioStory; initi
         )}
         {flags.length > 0 && (
           <fieldset>
-            <legend className="text-sm font-semibold">Variables</legend>
+            <legend className="text-sm font-semibold">Drapeaux</legend>
             <div className="grid gap-x-4 sm:grid-cols-2">
               {flags.map((f) => <Check key={f} label={doc.rules.flags.find((x) => x.id === f)?.label || f} checked={!!carry.flags?.[f]} onChange={(v) => setCarry({ ...carry, flags: { ...carry.flags, [f]: v } })} />)}
             </div>
+          </fieldset>
+        )}
+        {variables.length > 0 && (
+          <fieldset className="grid gap-3 sm:grid-cols-2">
+            <legend className="mb-2 text-sm font-semibold">Variables d&apos;histoire</legend>
+            {variables.map((v) => (
+              v.kind === "boolean" ? (
+                <Check key={v.id} label={v.label} checked={carry.variables?.[v.id] === true || (carry.variables?.[v.id] === undefined && v.initial === true)}
+                  onChange={(on) => setCarry({ ...carry, variables: { ...carry.variables, [v.id]: on } })} />
+              ) : v.kind === "number" ? (
+                <NumberInput key={v.id} label={`${v.label}${v.min !== undefined || v.max !== undefined ? ` (${v.min ?? "–"} à ${v.max ?? "–"})` : ""}`} min={v.min} max={v.max}
+                  fallback={typeof v.initial === "number" ? v.initial : 0}
+                  value={typeof carry.variables?.[v.id] === "number" ? carry.variables[v.id] as number : typeof v.initial === "number" ? v.initial : 0}
+                  onValue={(n = typeof v.initial === "number" ? v.initial : 0) => setCarry({ ...carry, variables: { ...carry.variables, [v.id]: clampVariable(v, n) } })} />
+              ) : (
+                <TextInput key={v.id} label={v.label} value={typeof carry.variables?.[v.id] === "string" ? String(carry.variables[v.id]) : typeof v.initial === "string" ? v.initial : ""}
+                  onValue={(text) => setCarry({ ...carry, variables: { ...carry.variables, [v.id]: text } })} />
+              )
+            ))}
+          </fieldset>
+        )}
+        {events.length > 0 && (
+          <fieldset>
+            <legend className="text-sm font-semibold">Événements déjà survenus</legend>
+            {events.map((e) => (
+              <Check key={e.id} label={e.label} checked={!!carry.events?.includes(e.id)}
+                onChange={(on) => setCarry({ ...carry, events: on ? [...(carry.events ?? []), e.id] : (carry.events ?? []).filter((id) => id !== e.id) })} />
+            ))}
+          </fieldset>
+        )}
+        {facts.length > 0 && characters.length > 0 && (
+          <fieldset className="flex flex-col gap-3">
+            <legend className="mb-2 text-sm font-semibold">Souvenirs</legend>
+            {characters.map((c) => (
+              <div key={c.id} className="rounded-xl bg-ink-950/50 p-3">
+                <p className="mb-2 text-sm font-semibold text-cream-300">{c.name}</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {facts.map((f) => {
+                    const current = carry.knowledge?.find((k) => k.characterId === c.id && k.factId === f.id);
+                    return (
+                      <SelectInput key={`${c.id}:${f.id}`} label={f.label} value={current?.source ?? ""}
+                        options={[{ value: "", label: "Ne sait pas" }, ...Object.entries(knowledgeSourceLabels).map(([value, label]) => ({ value, label }))]}
+                        onValue={(source) => setKnowledge(c.id, f.id, source)} />
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </fieldset>
         )}
         {locked.length > 0 && (

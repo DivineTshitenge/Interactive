@@ -63,14 +63,18 @@ Les statuts **Brouillon** et **En révision** sont invisibles des joueurs. Dépu
 **Conflits.** Chaque enregistrement porte un numéro de révision. Si deux personnes modifient la même histoire, la seconde choisit la version à garder.
 
 **Scénario.** L'éditeur écrit directement le format `ChapterScript` du moteur narratif (`src/engine/narrative`). La validation avant publication appelle `validateNarrative`.
-Les champs ajoutés sont facultatifs : `location`, `setting`, `ambiance`, `audio`, `pose`, `sceneOrder`, `nodeOrder`, `timeOfDay`, `intro`, `transition`, `soundtrack` et `outfits`.
+Les champs ajoutés sont facultatifs : `location`, `setting`, `ambiance`, `audio`, `pose`, `sceneOrder`, `nodeOrder`, `timeOfDay`, `intro`, `transition`, `soundtrack`, `outfits`, `variants`, `important`, `variables`, `events` et `facts`.
 L'éditeur est organisé en étapes. Les anciens onglets restent disponibles, dont **Règles**.
 `{player_name}` est remplacé par le nom choisi par le joueur. Ce nom et la tenue sont enregistrés dans la progression, pas dans le profil du compte.
 Priorité des tenues : tenue imposée de la scène, puis tenue de référence pour l'affichage seulement, puis tenue choisie, puis tenue du personnage.
 Dans une scène, le look des autres personnages peut être imposé. Pour le personnage principal, le mode **Le joueur choisit** ouvre le dressing : le joueur prend un look déjà préparé, puis la scène continue. Ce choix est enregistré dans la progression.
 Le moteur suit les liens. Dans un chapitre linéaire, déplacer une scène ou une réplique réécrit ces liens ; dans un chapitre à embranchements, seul l'ordre d'affichage change.
 
-**Aperçu.** Il utilise le lecteur et le moteur du jeu. La progression reste en mémoire. Les réglages de l'aperçu permettent de choisir le chapitre et les valeurs de départ.
+**Mémoire.** L'onglet **Règles** définit les variables typées (nombre, booléen, texte), les drapeaux vrai/faux, les événements et les faits. Un choix peut accorder un souvenir (`grant_knowledge`), noter un événement (`record_event`) ou modifier une variable (`set_variable`). Un dialogue peut porter des variantes : la première dont les conditions passent est jouée, sinon le texte de repli. Un choix marqué **important** affiche un losange dans le lecteur, sans révéler les conséquences.
+
+**Graphe.** L'onglet **Scènes** dessine le graphe du chapitre en SVG (sans bibliothèque externe). Il signale les scènes sans sortie, les choix sans suite, les scènes inaccessibles, les conditions contradictoires et les branches qui n'atteignent aucune fin. Cliquer une scène l'ouvre dans l'éditeur.
+
+**Aperçu.** Il utilise le lecteur et le moteur du jeu. La progression reste en mémoire. Les réglages de l'aperçu permettent de choisir le chapitre, les statistiques, les drapeaux, les variables, les événements déjà survenus et les souvenirs, puis de rejouer le parcours.
 L'aperçu d'un chapitre écarte les autres chapitres encore inachevés.
 
 **Histoires embarquées.** Les histoires de `src/data/local/seed/` restent en ligne telles quelles. **Reprendre** les copie dans le Studio avec les mêmes identifiants, ce qui préserve la progression des joueurs.
@@ -118,7 +122,7 @@ L'interface ne fait que refléter la décision de `public.is_admin()`. Le Studio
 
 ## Code
 
-- `src/studio/` : modèle, opérations sur le scénario, validation, enregistrement automatique, aperçu.
+- `src/studio/` : modèle, opérations sur le scénario, graphe des scènes, validation, enregistrement automatique, aperçu.
 - `src/data/supabase/studio-repository.ts`, `media-repository.ts` : accès à Supabase.
 - `src/data/catalog.ts` : fusion du catalogue public.
 - `src/components/studio/` : interface.

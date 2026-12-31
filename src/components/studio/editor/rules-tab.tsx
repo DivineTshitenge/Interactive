@@ -1,7 +1,7 @@
 "use client";
 
-import { endingKindLabels } from "@/config/labels";
-import type { Ending, EndingKind } from "@/engine/narrative/types";
+import { endingKindLabels, variableKindLabels } from "@/config/labels";
+import type { Ending, EndingKind, NamedStoryEntry, StoryVariableDefinition, StoryVariableKind, StoryVariableValue } from "@/engine/narrative/types";
 import type { StatDefinition } from "@/engine/stats";
 import { randomId, type FlagDefinition } from "@/studio/model";
 import { move, reachedEndings } from "@/studio/script";
@@ -41,10 +41,86 @@ function StatsEditor({ title, description, kind, list, onChange, template }: {
   );
 }
 
+function NamedEntries({ title, description, kind, empty, addLabel, list, onChange }: {
+  title: string; description: string; kind: "event" | "fact"; empty: string; addLabel: string;
+  list: NamedStoryEntry[]; onChange: (l: NamedStoryEntry[]) => void;
+}) {
+  const guardedDelete = useGuardedDelete();
+  const prefix = kind === "event" ? "ev" : "fa";
+  return (
+    <Panel title={title} description={description} action={<Btn icon="plus" onClick={() => onChange([...list, { id: `${prefix}-${randomId(6)}`, label: `${title.replace(/s$/, "")} ${list.length + 1}` }])}>{addLabel}</Btn>}>
+      {list.length === 0 && <p className="text-sm text-cream-400">{empty}</p>}
+      <ul className="flex flex-col gap-2">
+        {list.map((item) => (
+          <li key={item.id} className="flex items-center gap-2">
+            <input aria-label="Nom" className={inputClass} value={item.label} maxLength={80} onChange={(e) => onChange(list.map((x) => (x.id === item.id ? { ...x, label: e.target.value } : x)))} />
+            <IconBtn icon="trash" danger label={`Supprimer ${item.label}`} onClick={async () => { if (await guardedDelete({ kind, id: item.id }, item.label)) onChange(list.filter((x) => x.id !== item.id)); }} />
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
+function initialFor(kind: StoryVariableKind): StoryVariableValue {
+  if (kind === "number") return 0;
+  if (kind === "boolean") return false;
+  return "";
+}
+
+function VariablesEditor({ list, onChange }: { list: StoryVariableDefinition[]; onChange: (l: StoryVariableDefinition[]) => void }) {
+  const guardedDelete = useGuardedDelete();
+  const set = (id: string, next: StoryVariableDefinition) => onChange(list.map((v) => (v.id === id ? next : v)));
+  return (
+    <Panel title="Variables d'histoire" description="Nombres, textes ou booléens, avec une valeur initiale. Les statistiques et drapeaux restent valides."
+      action={<Btn icon="plus" onClick={() => onChange([...list, { id: `var-${randomId(6)}`, label: `Variable ${list.length + 1}`, kind: "boolean", initial: false }])}>Ajouter</Btn>}>
+      {list.length === 0 && <p className="text-sm text-cream-400">Aucune variable typée. Les drapeaux vrai/faux restent ci-dessous.</p>}
+      <ul className="flex flex-col gap-3">
+        {list.map((v) => {
+          const invalid = v.kind === "number" && v.min !== undefined && v.max !== undefined && !(v.min < v.max && typeof v.initial === "number" && v.initial >= v.min && v.initial <= v.max);
+          return (
+            <li key={v.id} className="rounded-xl bg-ink-800/60 p-3">
+              <div className="grid gap-2 sm:grid-cols-[1fr_8rem_auto]">
+                <TextInput label="Nom" value={v.label} maxLength={60} onValue={(label) => set(v.id, { ...v, label })} />
+                <SelectInput label="Type" value={v.kind} options={optionsOf(variableKindLabels)} onValue={(kind) => {
+                  const next = kind as StoryVariableKind;
+                  set(v.id, { id: v.id, label: v.label, kind: next, initial: initialFor(next), hidden: v.hidden, ...(next === "number" ? { min: 0, max: 10 } : {}) });
+                }} />
+                <div className="flex items-end justify-end">
+                  <IconBtn icon="trash" danger label={`Supprimer ${v.label}`} onClick={async () => { if (await guardedDelete({ kind: "variable", id: v.id }, v.label)) onChange(list.filter((x) => x.id !== v.id)); }} />
+                </div>
+              </div>
+              {v.kind === "number" && (
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  <NumberInput label="Min" value={v.min} onValue={(min) => set(v.id, withOptional({ ...v, min: min ?? 0 }, { min }))} />
+                  <NumberInput label="Max" value={v.max} onValue={(max) => set(v.id, withOptional({ ...v, max: max ?? 0 }, { max }))} />
+                  <NumberInput label="Départ" value={typeof v.initial === "number" ? v.initial : 0} onValue={(initial) => set(v.id, { ...v, initial: initial ?? 0 })} />
+                </div>
+              )}
+              {v.kind === "boolean" && (
+                <div className="mt-1">
+                  <Check label="Vrai au départ" checked={v.initial === true} onChange={(on) => set(v.id, { ...v, initial: on })} />
+                </div>
+              )}
+              {v.kind === "text" && (
+                <div className="mt-2">
+                  <TextInput label="Texte de départ" value={typeof v.initial === "string" ? v.initial : ""} maxLength={120} onValue={(initial) => set(v.id, { ...v, initial })} />
+                </div>
+              )}
+              {invalid && <p role="alert" className="mt-2 text-xs text-ember-300">Le minimum doit être inférieur au maximum et la valeur de départ comprise entre les deux.</p>}
+              <Check label="Masquée pour le joueur" checked={!!v.hidden} onChange={(hidden) => set(v.id, withOptional(v, { hidden }))} />
+            </li>
+          );
+        })}
+      </ul>
+    </Panel>
+  );
+}
+
 export function RulesTab() {
   const { doc, patchRules, scripts } = useEditor();
   const guardedDelete = useGuardedDelete();
-  const { stats, relationshipStats, initialRelationships, endings, flags } = doc.rules;
+  const { stats, relationshipStats, initialRelationships, endings, flags, variables, events, facts } = doc.rules;
   const reached = reachedEndings(scripts);
   const others = doc.characters.filter((c) => !c.isPlayable || initialRelationships[c.id]);
 
@@ -73,18 +149,23 @@ export function RulesTab() {
     <div className="grid items-start gap-5 xl:grid-cols-2">
       <div className="flex min-w-0 flex-col gap-5">
         <StatsEditor title="Statistiques du joueur" description="Valeurs numériques : audace, indices, argent…" kind="stat" list={stats} template={{ min: 0, max: 20, initial: 0 }} onChange={(l) => patchRules(() => ({ stats: l }))} />
-        <Panel title="Variables" description="Informations vrai ou faux mémorisées pendant la partie (fausses au départ)."
-          action={<Btn icon="plus" onClick={() => patchRules((r) => ({ flags: [...r.flags, { id: `v-${randomId(6)}`, label: `Variable ${r.flags.length + 1}` }] }))}>Ajouter</Btn>}>
-          {flags.length === 0 && <p className="text-sm text-cream-400">Aucune variable définie.</p>}
+        <VariablesEditor list={variables} onChange={(l) => patchRules(() => ({ variables: l }))} />
+        <Panel title="Drapeaux" description="Informations vrai ou faux mémorisées pendant la partie (fausses au départ)."
+          action={<Btn icon="plus" onClick={() => patchRules((r) => ({ flags: [...r.flags, { id: `v-${randomId(6)}`, label: `Drapeau ${r.flags.length + 1}` }] }))}>Ajouter</Btn>}>
+          {flags.length === 0 && <p className="text-sm text-cream-400">Aucun drapeau défini.</p>}
           <ul className="flex flex-col gap-2">
             {flags.map((f) => (
               <li key={f.id} className="flex items-center gap-2">
-                <input aria-label="Nom de la variable" className={inputClass} value={f.label} maxLength={60} onChange={(e) => setFlag(f.id, { label: e.target.value })} />
+                <input aria-label="Nom du drapeau" className={inputClass} value={f.label} maxLength={60} onChange={(e) => setFlag(f.id, { label: e.target.value })} />
                 <IconBtn icon="trash" danger label={`Supprimer ${f.label}`} onClick={async () => { if (await guardedDelete({ kind: "flag", id: f.id }, f.label)) patchRules((r) => ({ flags: r.flags.filter((x) => x.id !== f.id) })); }} />
               </li>
             ))}
           </ul>
         </Panel>
+        <NamedEntries title="Événements" description="Ce qui s'est passé dans la partie. Une conséquence « Événement » les note." kind="event" empty="Aucun événement défini." addLabel="Ajouter"
+          list={events} onChange={(l) => patchRules(() => ({ events: l }))} />
+        <NamedEntries title="Faits" description="Ce qu'un personnage peut savoir. Une conséquence « Souvenir » les accorde (témoin, raconté ou présent)." kind="fact" empty="Aucun fait défini." addLabel="Ajouter"
+          list={facts} onChange={(l) => patchRules(() => ({ facts: l }))} />
         <Panel title="Fins" description="Reliez chaque fin à un chemin dans l'onglet Scénario."
           action={<Btn icon="plus" onClick={() => patchRules((r) => ({ endings: [...r.endings, { id: `f-${randomId(6)}`, title: `Fin ${r.endings.length + 1}`, text: "", kind: "neutral" }] }))}>Ajouter une fin</Btn>}>
           {endings.length === 0 && <p className="text-sm text-cream-400">Aucune fin définie.</p>}

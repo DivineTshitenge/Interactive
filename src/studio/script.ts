@@ -93,6 +93,33 @@ export function collectFlags(scripts: readonly ChapterScript[]): string[] {
   return [...found];
 }
 
+export function collectVariables(scripts: readonly ChapterScript[]): Id[] {
+  const found = new Set<Id>();
+  for (const scene of allScenes(scripts)) {
+    for (const e of sceneEffects(scene)) if (e.type === "set_variable" && e.variable) found.add(e.variable);
+    for (const c of sceneConditions(scene)) if (c.type === "variable" && c.variable && !c.characterId) found.add(c.variable);
+  }
+  return [...found];
+}
+
+export function collectEvents(scripts: readonly ChapterScript[]): Id[] {
+  const found = new Set<Id>();
+  for (const scene of allScenes(scripts)) {
+    for (const e of sceneEffects(scene)) if (e.type === "record_event" && e.eventId) found.add(e.eventId);
+    for (const c of sceneConditions(scene)) if (c.type === "event_occurred" && c.eventId) found.add(c.eventId);
+  }
+  return [...found];
+}
+
+export function collectFacts(scripts: readonly ChapterScript[]): Id[] {
+  const found = new Set<Id>();
+  for (const scene of allScenes(scripts)) {
+    for (const e of sceneEffects(scene)) if (e.type === "grant_knowledge" && e.factId) found.add(e.factId);
+    for (const c of sceneConditions(scene)) if (c.type === "knows" && c.factId) found.add(c.factId);
+  }
+  return [...found];
+}
+
 export function collectPaths(scripts: readonly ChapterScript[]): Id[] {
   const found = new Set<Id>();
   for (const scene of allScenes(scripts)) {
@@ -116,7 +143,7 @@ export function reachedEndings(scripts: readonly ChapterScript[]): Set<Id> {
   return found;
 }
 
-export type Reference = { kind: "character" | "stat" | "relation" | "flag" | "ending" | "scene"; id: Id };
+export type Reference = { kind: "character" | "stat" | "relation" | "flag" | "ending" | "scene" | "variable" | "event" | "fact"; id: Id };
 
 function sceneUses(scene: Scene, ref: Reference): boolean {
   const { kind, id } = ref;
@@ -130,6 +157,9 @@ function sceneUses(scene: Scene, ref: Reference): boolean {
     if (kind === "relation" && r.type === "relationship" && r.stat === id) return true;
     if (kind === "stat" && r.type === "stat" && r.stat === id) return true;
     if (kind === "flag" && (r.type === "flag" || r.type === "set_flag") && r.flag === id) return true;
+    if (kind === "variable" && ((r.type === "variable" && !r.characterId) || r.type === "set_variable") && r.variable === id) return true;
+    if (kind === "event" && (r.type === "event_occurred" || r.type === "record_event") && r.eventId === id) return true;
+    if (kind === "fact" && (r.type === "knows" || r.type === "grant_knowledge") && r.factId === id) return true;
     if (kind === "ending" && r.type === "trigger_ending" && r.endingId === id) return true;
     if (kind === "scene" && (r.type === "unlock_scene" || r.type === "scene_unlocked" || r.type === "scene_visited") && r.sceneId === id) return true;
   }

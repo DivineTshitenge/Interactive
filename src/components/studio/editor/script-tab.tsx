@@ -8,6 +8,7 @@ import type { Id } from "@/domain/common";
 import type { Ambiance, ChapterScript, Scene, Stage } from "@/engine/narrative/types";
 import { cn } from "@/lib/cn";
 import { pluralize } from "@/lib/format";
+import { buildSceneGraph, graphIssueLabels } from "@/studio/graph";
 import * as edit from "@/studio/script";
 import { AssetField } from "../media";
 import { Btn, Check, IconBtn, MoveButtons, optionsOf, Panel, Select, SelectInput, TextArea, TextInput, useFeedback } from "../ui";
@@ -15,6 +16,7 @@ import { newChapter } from "./chapter-helpers";
 import { useEditor, withOptional } from "./editor-context";
 import { EffectsEditor, nodeTypeLabels, ScopeContext, useScope } from "./logic";
 import { NodeEditor, nodeIcons } from "./node-editor";
+import { SceneGraph } from "./scene-graph";
 import { StageEditor } from "./stage-editor";
 import { SceneDirection } from "./scene-direction";
 
@@ -165,10 +167,18 @@ export function ScriptTab({ focus = "scenario" }: { focus?: "scenario" | "dialog
   const change = (f: (s: ChapterScript) => ChapterScript) => updateScript(chapter.id, f);
   const open = (sceneId?: Id) => go({ tab: focus, chapterId: chapter.id, sceneId });
   const linear = edit.isLinear(script);
+  const flagged = new Map<Id, string[]>();
+  for (const issue of buildSceneGraph(script, doc.rules.endings).issues) {
+    const labels = flagged.get(issue.sceneId) ?? [];
+    const label = graphIssueLabels[issue.kind];
+    if (!labels.includes(label)) labels.push(label);
+    flagged.set(issue.sceneId, labels);
+  }
 
   return (
     <>
       {picker}
+      {focus === "scenario" && <div className="mb-4"><SceneGraph script={script} activeId={scene.id} onSelect={open} endings={doc.rules.endings} /></div>}
       <div className="grid items-start gap-4 lg:grid-cols-[16rem_1fr] xl:grid-cols-[18rem_1fr]">
         <nav aria-label="Scènes du chapitre" className="rounded-2xl border border-white/[0.07] bg-ink-900 p-2 lg:sticky lg:top-4">
           <p className="px-2 pt-1 pb-2 text-xs font-bold tracking-wider text-cream-400 uppercase">Scènes</p>
@@ -180,6 +190,7 @@ export function ScriptTab({ focus = "scenario" }: { focus?: "scenario" | "dialog
                   <span className="min-w-0 flex-1 truncate font-semibold">{s.title || "Sans titre"}</span>
                   {s.id === script.startSceneId && <Icon name="play" className="size-3 shrink-0 text-malachite-300" />}
                   {s.locked && <Icon name="lock" className="size-3.5 shrink-0 text-gold-300" />}
+                  {flagged.has(s.id) && <span className="size-1.5 shrink-0 rounded-full bg-sun-400" title={flagged.get(s.id)!.join(", ")} />}
                 </button>
                 <MoveButtons index={i} count={scenes.length} label={`la scène ${s.title}`} onMove={(a, b) => { change((x) => edit.moveScene(x, a, b)); open(scene.id); }} />
               </li>
