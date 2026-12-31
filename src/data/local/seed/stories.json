@@ -1,0 +1,713 @@
+[
+  {
+    "id": "rumba",
+    "slug": "les-nuits-de-matonge",
+    "title": "Les Nuits de Matonge",
+    "tagline": "Une voix, une guitare et un secret au rythme de la rumba.",
+    "categoryIds": [
+      "romance",
+      "drame"
+    ],
+    "location": {
+      "city": "Kinshasa",
+      "district": "Matonge"
+    },
+    "status": "ongoing",
+    "coverAsset": "stories/rumba/cover.svg",
+    "bannerAsset": "stories/rumba/banner.svg",
+    "accentColor": "#e0663a",
+    "chapterCount": 4,
+    "publishedAt": "2026-12-20",
+    "isFeatured": true,
+    "isRecommended": false,
+    "backdropAsset": "stories/rumba/background.svg",
+    "synopsis": "De retour à Kinshasa après dix ans à Bruxelles, Naomie hérite du cabaret de son oncle. Pour le sauver, elle doit remonter sur scène avec Junior, le guitariste qu'elle avait juré d'oublier. Entre répétitions nocturnes et dettes cachées, chaque refrain rapproche d'une vérité que personne n'ose chanter.",
+    "tags": [
+      "Seconde chance",
+      "Musique",
+      "Secrets"
+    ],
+    "characters": [
+      {
+        "id": "naomie",
+        "name": "Naomie",
+        "role": "Chanteuse",
+        "bio": "Une voix rare et un caractère bien trempé. C'est vous.",
+        "isPlayable": true,
+        "appearance": {
+          "bodyId": "a3",
+          "outfit": {
+            "outfit": "robe-soleil",
+            "hair": "afro",
+            "shoes": "escarpins-or",
+            "head": "creoles"
+          }
+        }
+      },
+      {
+        "id": "junior",
+        "name": "Junior",
+        "role": "Guitariste",
+        "bio": "Charmeur, talentueux et bien trop discret sur son passé.",
+        "isPlayable": false,
+        "appearance": {
+          "bodyId": "b1",
+          "outfit": {
+            "outfit": "costume-rumba",
+            "hair": "barbe",
+            "shoes": "mocassins",
+            "neck": "noeud"
+          }
+        }
+      },
+      {
+        "id": "maman-fifi",
+        "name": "Maman Fifi",
+        "role": "Gérante du cabaret",
+        "bio": "Elle connaît toutes les histoires du quartier.",
+        "isPlayable": false,
+        "appearance": {
+          "bodyId": "a2",
+          "outfit": {
+            "outfit": "liputa-emeraude",
+            "hair": "foulard-vert",
+            "shoes": "sandales-cuir",
+            "neck": "perles"
+          }
+        }
+      }
+    ],
+    "chapters": [
+      {
+        "id": "rumba-1",
+        "number": 1,
+        "title": "Retour à Matonge",
+        "summary": "Une clé rouillée ouvre la porte d'un cabaret endormi.",
+        "durationMinutes": 13,
+        "isAvailable": true
+      },
+      {
+        "id": "rumba-2",
+        "number": 2,
+        "title": "La première note",
+        "summary": "Les répétitions réveillent de vieux souvenirs.",
+        "durationMinutes": 9,
+        "isAvailable": true
+      },
+      {
+        "id": "rumba-3",
+        "number": 3,
+        "title": "Dettes de minuit",
+        "summary": "Un visiteur réclame son dû.",
+        "durationMinutes": 12,
+        "isAvailable": false
+      },
+      {
+        "id": "rumba-4",
+        "number": 4,
+        "title": "Le grand concert",
+        "summary": "Tout se joue sous les projecteurs.",
+        "durationMinutes": 8,
+        "isAvailable": false
+      }
+    ]
+  },
+  {
+    "id": "mystere",
+    "slug": "dossier-gombe",
+    "title": "Dossier Gombe",
+    "tagline": "À Kinshasa, certaines vérités se paient cher.",
+    "categoryIds": [
+      "mystere",
+      "drame"
+    ],
+    "location": {
+      "city": "Kinshasa",
+      "district": "Gombe"
+    },
+    "status": "ongoing",
+    "coverAsset": "stories/mystere/cover.svg",
+    "bannerAsset": "stories/mystere/banner.svg",
+    "accentColor": "#ff4d5e",
+    "chapterCount": 3,
+    "publishedAt": "2026-12-26",
+    "isFeatured": true,
+    "isRecommended": true,
+    "backdropAsset": "stories/mystere/background.svg",
+    "synopsis": "Un informateur disparaît la veille de la publication d'une enquête explosive. Grâce, journaliste d'investigation, n'a qu'une clé USB, quarante-huit heures et un inspecteur dont elle ignore les loyautés.",
+    "tags": [
+      "Enquête",
+      "Thriller",
+      "Compte à rebours"
+    ],
+    "characters": [
+      {
+        "id": "grace",
+        "name": "Grâce",
+        "role": "Journaliste",
+        "bio": "Tenace jusqu'à l'imprudence. C'est vous.",
+        "isPlayable": true,
+        "appearance": {
+          "bodyId": "a2",
+          "outfit": {
+            "outfit": "trench-enquete",
+            "hair": "puff",
+            "shoes": "bottines",
+            "head": "lunettes"
+          }
+        }
+      },
+      {
+        "id": "kabeya",
+        "name": "Inspecteur Kabeya",
+        "role": "Policier",
+        "bio": "Il arrive toujours un peu trop tôt sur les lieux.",
+        "isPlayable": false,
+        "appearance": {
+          "bodyId": "b2",
+          "outfit": {
+            "outfit": "costume-nuit",
+            "hair": "degrade",
+            "shoes": "mocassins"
+          }
+        }
+      },
+      {
+        "id": "divine",
+        "name": "Divine",
+        "role": "Source anonyme",
+        "bio": "Sa voix au téléphone semble familière.",
+        "isPlayable": false,
+        "appearance": {
+          "bodyId": "a1",
+          "outfit": {
+            "outfit": "tenue-ville",
+            "hair": "tresses",
+            "shoes": "baskets-kin",
+            "head": "solaires"
+          }
+        }
+      }
+    ],
+    "chapters": [
+      {
+        "id": "mystere-1",
+        "number": 1,
+        "title": "Pluie sur le boulevard",
+        "summary": "Le rendez-vous tourne mal.",
+        "durationMinutes": 8,
+        "isAvailable": true
+      },
+      {
+        "id": "mystere-2",
+        "number": 2,
+        "title": "La clé USB",
+        "summary": "Les fichiers révèlent un nom inattendu.",
+        "durationMinutes": 11,
+        "isAvailable": true
+      },
+      {
+        "id": "mystere-3",
+        "number": 3,
+        "title": "Taupe",
+        "summary": "Quelqu'un à la rédaction parle trop.",
+        "durationMinutes": 14,
+        "isAvailable": false
+      }
+    ]
+  },
+  {
+    "id": "heritage",
+    "slug": "lheritage-des-mukendi",
+    "title": "L'Héritage des Mukendi",
+    "tagline": "Une famille, un empire, une seule héritière.",
+    "categoryIds": [
+      "drame"
+    ],
+    "location": {
+      "city": "Kinshasa",
+      "district": "Ngaliema"
+    },
+    "status": "completed",
+    "coverAsset": "stories/heritage/cover.svg",
+    "bannerAsset": "stories/heritage/banner.svg",
+    "accentColor": "#d6336c",
+    "chapterCount": 3,
+    "publishedAt": "2026-10-12",
+    "isFeatured": false,
+    "isRecommended": true,
+    "backdropAsset": "stories/heritage/background.svg",
+    "synopsis": "Le jour de ses soixante-dix ans, la matriarche Mukendi annonce qu'elle choisira son successeur avant la fin du mois. Dans la villa de Ngaliema, sourires et trahisons se servent au même dîner.",
+    "tags": [
+      "Saga familiale",
+      "Pouvoir",
+      "Trahisons"
+    ],
+    "characters": [
+      {
+        "id": "sarah",
+        "name": "Sarah",
+        "role": "Petite-fille",
+        "bio": "Sous-estimée par tous. C'est vous.",
+        "isPlayable": true,
+        "appearance": {
+          "bodyId": "a1",
+          "outfit": {
+            "outfit": "ensemble-kuba",
+            "hair": "tresses",
+            "shoes": "escarpins-or",
+            "hand": "sac"
+          }
+        }
+      },
+      {
+        "id": "mamie-therese",
+        "name": "Mamie Thérèse",
+        "role": "Matriarche",
+        "bio": "Elle a bâti l'empire familial à partir d'un seul étal.",
+        "isPlayable": false,
+        "appearance": {
+          "bodyId": "a2",
+          "outfit": {
+            "outfit": "liputa-emeraude",
+            "hair": "foulard",
+            "shoes": "escarpins-or",
+            "neck": "perles"
+          }
+        }
+      },
+      {
+        "id": "patrick",
+        "name": "Patrick",
+        "role": "Oncle ambitieux",
+        "bio": "Il se voit déjà à la tête du groupe.",
+        "isPlayable": false,
+        "appearance": {
+          "bodyId": "b1",
+          "outfit": {
+            "outfit": "abacost-sable",
+            "hair": "gris",
+            "shoes": "mocassins"
+          }
+        }
+      }
+    ],
+    "chapters": [
+      {
+        "id": "heritage-1",
+        "number": 1,
+        "title": "L'anniversaire",
+        "summary": "Une annonce glace la réception.",
+        "durationMinutes": 9,
+        "isAvailable": true
+      },
+      {
+        "id": "heritage-2",
+        "number": 2,
+        "title": "Le testament",
+        "summary": "Un document manque dans le coffre.",
+        "durationMinutes": 12,
+        "isAvailable": false
+      },
+      {
+        "id": "heritage-3",
+        "number": 3,
+        "title": "Le conseil de famille",
+        "summary": "Les alliances se brisent.",
+        "durationMinutes": 8,
+        "isAvailable": false
+      }
+    ]
+  },
+  {
+    "id": "fleuve",
+    "slug": "cap-sur-le-fleuve",
+    "title": "Cap sur le Fleuve",
+    "tagline": "Mille sept cents kilomètres pour retrouver un frère.",
+    "categoryIds": [
+      "aventure"
+    ],
+    "location": {
+      "city": "Kisangani"
+    },
+    "status": "ongoing",
+    "coverAsset": "stories/fleuve/cover.svg",
+    "bannerAsset": "stories/fleuve/banner.svg",
+    "accentColor": "#e8a35a",
+    "chapterCount": 3,
+    "publishedAt": "2026-12-10",
+    "isFeatured": true,
+    "isRecommended": false,
+    "backdropAsset": "stories/fleuve/background.svg",
+    "synopsis": "Le dernier message de son frère venait d'une barge quelque part entre Kisangani et Mbandaka. Élie embarque sur le fleuve Congo avec une carte incomplète et une capitaine qui n'aime pas les questions.",
+    "tags": [
+      "Voyage",
+      "Survie",
+      "Fraternité"
+    ],
+    "characters": [
+      {
+        "id": "elie",
+        "name": "Élie",
+        "role": "Voyageur",
+        "bio": "Il n'a jamais quitté la ville. C'est vous.",
+        "isPlayable": true,
+        "appearance": {
+          "bodyId": "b2",
+          "outfit": {
+            "outfit": "chemise-fleuve",
+            "hair": "locs",
+            "shoes": "bottines"
+          }
+        }
+      },
+      {
+        "id": "aicha",
+        "name": "Capitaine Aïcha",
+        "role": "Capitaine de barge",
+        "bio": "Elle lit le fleuve mieux que personne.",
+        "isPlayable": false,
+        "appearance": {
+          "bodyId": "a2",
+          "outfit": {
+            "outfit": "tenue-ville",
+            "hair": "bantu",
+            "shoes": "bottines",
+            "neck": "collier"
+          }
+        }
+      }
+    ],
+    "chapters": [
+      {
+        "id": "fleuve-1",
+        "number": 1,
+        "title": "Le port de Kisangani",
+        "summary": "Négocier une place à bord.",
+        "durationMinutes": 14,
+        "isAvailable": true
+      },
+      {
+        "id": "fleuve-2",
+        "number": 2,
+        "title": "Eaux troubles",
+        "summary": "Une tempête disperse la cargaison.",
+        "durationMinutes": 10,
+        "isAvailable": false
+      },
+      {
+        "id": "fleuve-3",
+        "number": 3,
+        "title": "L'île sans nom",
+        "summary": "Des traces fraîches sur la berge.",
+        "durationMinutes": 13,
+        "isAvailable": false
+      }
+    ]
+  },
+  {
+    "id": "legende",
+    "slug": "la-gardienne-du-leopard",
+    "title": "La Gardienne du Léopard",
+    "tagline": "Les esprits de la forêt ont choisi leur héritière.",
+    "categoryIds": [
+      "fantastique",
+      "aventure"
+    ],
+    "location": {
+      "city": "Mbandaka"
+    },
+    "status": "upcoming",
+    "coverAsset": "stories/legende/cover.svg",
+    "bannerAsset": "stories/legende/banner.svg",
+    "accentColor": "#f5c451",
+    "chapterCount": 2,
+    "publishedAt": "2026-12-28",
+    "isFeatured": false,
+    "isRecommended": true,
+    "backdropAsset": "stories/legende/background.svg",
+    "synopsis": "Lorsque le masque sacré de son village se met à briller, Mboyo découvre qu'elle est la dernière gardienne d'un pacte ancien entre les vivants et les esprits de la grande forêt.",
+    "tags": [
+      "Magie",
+      "Légendes",
+      "Destin"
+    ],
+    "characters": [
+      {
+        "id": "mboyo",
+        "name": "Mboyo",
+        "role": "Gardienne",
+        "bio": "Elle entend ce que les autres ignorent. C'est vous.",
+        "isPlayable": true,
+        "appearance": {
+          "bodyId": "a2",
+          "outfit": {
+            "outfit": "ensemble-kuba",
+            "hair": "bantu",
+            "shoes": "sandales-cuir",
+            "neck": "perles"
+          }
+        }
+      }
+    ],
+    "chapters": [
+      {
+        "id": "legende-1",
+        "number": 1,
+        "title": "L'éveil du masque",
+        "summary": "Une lumière s'allume dans la nuit.",
+        "durationMinutes": 8,
+        "isAvailable": false
+      },
+      {
+        "id": "legende-2",
+        "number": 2,
+        "title": "Le pacte",
+        "summary": "Les esprits réclament leur dû.",
+        "durationMinutes": 11,
+        "isAvailable": false
+      }
+    ]
+  },
+  {
+    "id": "sape",
+    "slug": "sapeur-malgre-lui",
+    "title": "Sapeur malgré lui",
+    "tagline": "Un costume emprunté, mille malentendus.",
+    "categoryIds": [
+      "comedie",
+      "romance"
+    ],
+    "location": {
+      "city": "Kinshasa",
+      "district": "Bandalungwa"
+    },
+    "status": "completed",
+    "coverAsset": "stories/sape/cover.svg",
+    "bannerAsset": "stories/sape/banner.svg",
+    "accentColor": "#3bb273",
+    "chapterCount": 3,
+    "publishedAt": "2026-11-18",
+    "isFeatured": false,
+    "isRecommended": true,
+    "backdropAsset": "stories/sape/background.svg",
+    "synopsis": "Comptable discret, Christian emprunte le costume de son cousin pour un mariage et se retrouve pris pour le plus grand sapeur de Bandal. Impossible de reculer : le concours commence dans une heure.",
+    "tags": [
+      "Quiproquo",
+      "Mode",
+      "Humour"
+    ],
+    "characters": [
+      {
+        "id": "christian",
+        "name": "Christian",
+        "role": "Comptable",
+        "bio": "Il préfère les tableurs aux podiums. C'est vous.",
+        "isPlayable": true,
+        "appearance": {
+          "bodyId": "b1",
+          "outfit": {
+            "outfit": "costume-sape",
+            "hair": "degrade",
+            "shoes": "mocassins",
+            "head": "chapeau",
+            "neck": "noeud"
+          }
+        }
+      },
+      {
+        "id": "ornella",
+        "name": "Ornella",
+        "role": "Styliste",
+        "bio": "Elle repère un ourlet raté à cent mètres.",
+        "isPlayable": false,
+        "appearance": {
+          "bodyId": "a3",
+          "outfit": {
+            "outfit": "robe-indigo",
+            "hair": "puff",
+            "shoes": "escarpins-or",
+            "head": "creoles"
+          }
+        }
+      }
+    ],
+    "chapters": [
+      {
+        "id": "sape-1",
+        "number": 1,
+        "title": "Le costume vert",
+        "summary": "Un essayage qui change tout.",
+        "durationMinutes": 12,
+        "isAvailable": true
+      },
+      {
+        "id": "sape-2",
+        "number": 2,
+        "title": "Défilé improvisé",
+        "summary": "La rue entière applaudit.",
+        "durationMinutes": 8,
+        "isAvailable": false
+      },
+      {
+        "id": "sape-3",
+        "number": 3,
+        "title": "Le vrai sapeur",
+        "summary": "Le cousin est de retour.",
+        "durationMinutes": 11,
+        "isAvailable": false
+      }
+    ]
+  },
+  {
+    "id": "cuivre",
+    "slug": "coeur-de-cuivre",
+    "title": "Cœur de cuivre",
+    "tagline": "Rivaux en affaires, alliés malgré eux.",
+    "categoryIds": [
+      "romance",
+      "drame"
+    ],
+    "location": {
+      "city": "Lubumbashi"
+    },
+    "status": "ongoing",
+    "coverAsset": "stories/cuivre/cover.svg",
+    "bannerAsset": "stories/cuivre/banner.svg",
+    "accentColor": "#b48ae8",
+    "chapterCount": 3,
+    "publishedAt": "2026-12-02",
+    "isFeatured": false,
+    "isRecommended": false,
+    "backdropAsset": "stories/cuivre/background.svg",
+    "synopsis": "Ruth dirige la coopérative minière de sa mère à Lubumbashi. Quand un investisseur venu de Kinshasa tente de la racheter, la négociation prend un tour bien plus personnel que prévu.",
+    "tags": [
+      "Rivaux",
+      "Ambition",
+      "Romance lente"
+    ],
+    "characters": [
+      {
+        "id": "ruth",
+        "name": "Ruth",
+        "role": "Directrice",
+        "bio": "Elle ne cède jamais sans contrepartie. C'est vous.",
+        "isPlayable": true,
+        "appearance": {
+          "bodyId": "a1",
+          "outfit": {
+            "outfit": "tailleur-cuivre",
+            "hair": "puff",
+            "shoes": "escarpins-or",
+            "neck": "collier"
+          }
+        }
+      },
+      {
+        "id": "yannick",
+        "name": "Yannick",
+        "role": "Investisseur",
+        "bio": "Sûr de lui, jusqu'à ce qu'il la rencontre.",
+        "isPlayable": false,
+        "appearance": {
+          "bodyId": "b2",
+          "outfit": {
+            "outfit": "costume-nuit",
+            "hair": "barbe",
+            "shoes": "mocassins"
+          }
+        }
+      }
+    ],
+    "chapters": [
+      {
+        "id": "cuivre-1",
+        "number": 1,
+        "title": "Offre hostile",
+        "summary": "Une proposition impossible à accepter.",
+        "durationMinutes": 14,
+        "isAvailable": true
+      },
+      {
+        "id": "cuivre-2",
+        "number": 2,
+        "title": "Sous les jacarandas",
+        "summary": "Une trêve inattendue.",
+        "durationMinutes": 10,
+        "isAvailable": false
+      },
+      {
+        "id": "cuivre-3",
+        "number": 3,
+        "title": "Fusion",
+        "summary": "Qui signera le premier ?",
+        "durationMinutes": 13,
+        "isAvailable": false
+      }
+    ]
+  },
+  {
+    "id": "kivu",
+    "slug": "les-cendres-du-kivu",
+    "title": "Les Cendres du Kivu",
+    "tagline": "Sous le volcan, la ville retient son souffle.",
+    "categoryIds": [
+      "mystere",
+      "aventure"
+    ],
+    "location": {
+      "city": "Goma"
+    },
+    "status": "upcoming",
+    "coverAsset": "stories/kivu/cover.svg",
+    "bannerAsset": "stories/kivu/banner.svg",
+    "accentColor": "#ff7a3c",
+    "chapterCount": 2,
+    "publishedAt": "2026-12-29",
+    "isFeatured": false,
+    "isRecommended": false,
+    "backdropAsset": "stories/kivu/background.svg",
+    "synopsis": "Un volcanologue de Goma relève des mesures inexplicables. Quelqu'un falsifie les données de l'observatoire, et la prochaine alerte pourrait arriver trop tard.",
+    "tags": [
+      "Suspense",
+      "Science",
+      "Complot"
+    ],
+    "characters": [
+      {
+        "id": "baraka",
+        "name": "Baraka",
+        "role": "Volcanologue",
+        "bio": "Il fait confiance aux chiffres plus qu'aux gens. C'est vous.",
+        "isPlayable": true,
+        "appearance": {
+          "bodyId": "b1",
+          "outfit": {
+            "outfit": "chemise-wax",
+            "hair": "afro",
+            "shoes": "baskets-kin",
+            "head": "lunettes"
+          }
+        }
+      }
+    ],
+    "chapters": [
+      {
+        "id": "kivu-1",
+        "number": 1,
+        "title": "Anomalie",
+        "summary": "Les capteurs s'affolent.",
+        "durationMinutes": 12,
+        "isAvailable": false
+      },
+      {
+        "id": "kivu-2",
+        "number": 2,
+        "title": "Rive obscure",
+        "summary": "Une barque traverse le lac sans lumière.",
+        "durationMinutes": 8,
+        "isAvailable": false
+      }
+    ]
+  }
+]

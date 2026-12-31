@@ -1,0 +1,35 @@
+{
+  "name": "interactive-stories",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import ./scripts/test-hooks.mjs --test --test-concurrency=1 \"tests/*.test.ts\"",
+    "test:live": "node --env-file-if-exists=.env.local --import ./scripts/test-hooks.mjs --test tests/live/supabase.live.ts",
+    "supabase:check": "node --env-file-if-exists=.env.local scripts/check-supabase.mjs",
+    "assets:upload": "node --env-file-if-exists=.env.local scripts/upload-assets.mjs",
+    "build:mobile": "node scripts/build-mobile.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "motion": "^15.0.4",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

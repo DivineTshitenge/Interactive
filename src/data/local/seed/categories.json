@@ -1,0 +1,32 @@
+[
+  {
+    "id": "romance",
+    "slug": "romance",
+    "label": "Romance"
+  },
+  {
+    "id": "drame",
+    "slug": "drame",
+    "label": "Drame"
+  },
+  {
+    "id": "mystere",
+    "slug": "mystere",
+    "label": "Mystère"
+  },
+  {
+    "id": "aventure",
+    "slug": "aventure",
+    "label": "Aventure"
+  },
+  {
+    "id": "fantastique",
+    "slug": "fantastique",
+    "label": "Fantastique"
+  },
+  {
+    "id": "comedie",
+    "slug": "comedie",
+    "label": "Comédie"
+  }
+]

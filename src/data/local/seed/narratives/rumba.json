@@ -1,0 +1,707 @@
+{
+  "storyId": "rumba",
+  "schemaVersion": 2,
+  "stats": [
+    {
+      "id": "audacity",
+      "label": "Audace",
+      "min": 0,
+      "max": 20,
+      "initial": 2
+    },
+    {
+      "id": "renown",
+      "label": "Renommée",
+      "min": 0,
+      "max": 20,
+      "initial": 0
+    }
+  ],
+  "relationshipStats": [
+    {
+      "id": "affection",
+      "label": "Affection",
+      "min": -100,
+      "max": 100,
+      "initial": 0
+    },
+    {
+      "id": "trust",
+      "label": "Confiance",
+      "min": -100,
+      "max": 100,
+      "initial": 0
+    },
+    {
+      "id": "friendship",
+      "label": "Amitié",
+      "min": -100,
+      "max": 100,
+      "initial": 0
+    },
+    {
+      "id": "rivalry",
+      "label": "Rivalité",
+      "min": 0,
+      "max": 100,
+      "initial": 0
+    }
+  ],
+  "initialRelationships": {
+    "junior": {
+      "affection": 5,
+      "trust": -5
+    },
+    "maman-fifi": {
+      "friendship": 5
+    }
+  },
+  "endings": [
+    {
+      "id": "duo",
+      "kind": "good",
+      "title": "Un nouveau refrain",
+      "text": "Vos deux voix se retrouvent et le cabaret se lève d'un seul élan. Pour la première fois en dix ans, Junior et vous chantez la même histoire."
+    },
+    {
+      "id": "solo",
+      "kind": "neutral",
+      "title": "Chacun sa partition",
+      "text": "La salle vous acclame, mais Junior a déjà rangé sa guitare. Le cabaret est sauvé. Ce qui vous liait, peut-être pas."
+    },
+    {
+      "id": "depart",
+      "kind": "bad",
+      "title": "Le vol du matin",
+      "text": "Vous laissez la clé sur le comptoir. Dans l'avion pour Bruxelles, un air de rumba tourne encore dans votre tête."
+    },
+    {
+      "id": "carnet",
+      "kind": "secret",
+      "title": "La chanson de l'oncle",
+      "text": "Les paroles retrouvées dans le carnet révèlent que Junior a veillé sur le cabaret toutes ces années. Ce soir, vous chantez enfin la vérité."
+    }
+  ],
+  "chapters": [
+    {
+      "chapterId": "rumba-1",
+      "storyId": "rumba",
+      "startSceneId": "cabaret",
+      "scenes": {
+        "cabaret": {
+          "id": "cabaret",
+          "title": "Le cabaret endormi",
+          "startNodeId": "n1",
+          "stage": {
+            "background": "stories/rumba/background.svg",
+            "characters": []
+          },
+          "nodes": {
+            "n1": {
+              "id": "n1",
+              "type": "dialogue",
+              "kind": "narration",
+              "speakerId": null,
+              "text": "Matonge ne dort jamais. Les guirlandes du cabaret grésillent au-dessus de la piste vide.",
+              "next": "n2"
+            },
+            "n2": {
+              "id": "n2",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "junior",
+              "text": "Dix ans, Naomie. Tu n'as même pas envoyé une carte postale.",
+              "next": "n3",
+              "stage": {
+                "background": "stories/rumba/background.svg",
+                "characters": [
+                  {
+                    "characterId": "naomie",
+                    "position": "left"
+                  },
+                  {
+                    "characterId": "junior",
+                    "position": "right"
+                  }
+                ]
+              }
+            },
+            "n3": {
+              "id": "n3",
+              "type": "dialogue",
+              "kind": "thought",
+              "speakerId": "naomie",
+              "text": "Et toi, tu n'as jamais expliqué pourquoi tu étais parti.",
+              "next": "c1"
+            },
+            "c1": {
+              "id": "c1",
+              "type": "choice",
+              "prompt": "Que lui répondez-vous ?",
+              "choices": [
+                {
+                  "id": "a",
+                  "label": "Je suis revenue pour toi aussi.",
+                  "next": "ra",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "junior",
+                      "stat": "affection",
+                      "delta": 10
+                    },
+                    {
+                      "type": "relationship",
+                      "characterId": "junior",
+                      "stat": "trust",
+                      "delta": 5
+                    }
+                  ]
+                },
+                {
+                  "id": "b",
+                  "label": "Je suis là pour le cabaret, rien d'autre.",
+                  "next": "rb",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "junior",
+                      "stat": "affection",
+                      "delta": -5
+                    },
+                    {
+                      "type": "relationship",
+                      "characterId": "junior",
+                      "stat": "rivalry",
+                      "delta": 10
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "audacity",
+                      "delta": 2
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "defiant",
+                      "value": true
+                    }
+                  ]
+                },
+                {
+                  "id": "c",
+                  "label": "Rendre la clé et repartir à Bruxelles.",
+                  "next": {
+                    "endingId": "depart"
+                  },
+                  "effects": [
+                    {
+                      "type": "trigger_ending",
+                      "endingId": "depart"
+                    }
+                  ]
+                }
+              ]
+            },
+            "ra": {
+              "id": "ra",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "junior",
+              "text": "Alors reste. Au moins jusqu'à la dernière chanson.",
+              "next": {
+                "sceneId": "comptoir"
+              }
+            },
+            "rb": {
+              "id": "rb",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "junior",
+              "text": "Très bien. Dans ce cas, parlons affaires.",
+              "next": {
+                "sceneId": "comptoir"
+              }
+            }
+          }
+        },
+        "comptoir": {
+          "id": "comptoir",
+          "title": "Au comptoir",
+          "startNodeId": "m1",
+          "stage": {
+            "background": "stories/rumba/background.svg",
+            "characters": [
+              {
+                "characterId": "naomie",
+                "position": "left"
+              },
+              {
+                "characterId": "maman-fifi",
+                "position": "right"
+              }
+            ]
+          },
+          "nodes": {
+            "m1": {
+              "id": "m1",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "maman-fifi",
+              "text": "Ma fille ! Ton oncle disait toujours que tu reviendrais. Viens m'aider à ranger avant l'ouverture.",
+              "next": "c2"
+            },
+            "c2": {
+              "id": "c2",
+              "type": "choice",
+              "prompt": "Maman Fifi vous tend un trousseau de clés.",
+              "choices": [
+                {
+                  "id": "aider",
+                  "label": "L'aider et l'écouter parler du quartier.",
+                  "next": "m2",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "maman-fifi",
+                      "stat": "friendship",
+                      "delta": 10
+                    },
+                    {
+                      "type": "unlock_scene",
+                      "sceneId": "loge"
+                    }
+                  ]
+                },
+                {
+                  "id": "scene",
+                  "label": "Monter tout de suite sur scène pour vous faire entendre.",
+                  "next": "m3",
+                  "effects": [
+                    {
+                      "type": "stat",
+                      "stat": "renown",
+                      "delta": 3
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "audacity",
+                      "delta": 1
+                    },
+                    {
+                      "type": "close_path",
+                      "pathId": "reconciliation"
+                    }
+                  ]
+                }
+              ]
+            },
+            "m2": {
+              "id": "m2",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "maman-fifi",
+              "text": "Tu as le cœur de ton oncle. Sa loge est au fond du couloir. Personne n'y est entré depuis.",
+              "next": "m4"
+            },
+            "m3": {
+              "id": "m3",
+              "type": "dialogue",
+              "kind": "narration",
+              "speakerId": null,
+              "text": "Quelques passants s'arrêtent. Junior, lui, quitte la salle sans un mot.",
+              "next": "m5"
+            },
+            "m4": {
+              "id": "m4",
+              "type": "dialogue",
+              "kind": "narration",
+              "speakerId": null,
+              "text": "Les premières notes de la soirée montent doucement.",
+              "next": "ea"
+            },
+            "ea": {
+              "id": "ea",
+              "type": "end",
+              "title": "Une porte entrouverte",
+              "text": "La loge de votre oncle vous attend. Demain, les répétitions commencent."
+            },
+            "m5": {
+              "id": "m5",
+              "type": "end",
+              "title": "Sous les regards",
+              "text": "Matonge connaît de nouveau votre voix. Junior, en revanche, garde ses distances."
+            }
+          }
+        }
+      }
+    },
+    {
+      "chapterId": "rumba-2",
+      "storyId": "rumba",
+      "startSceneId": "repetition",
+      "scenes": {
+        "repetition": {
+          "id": "repetition",
+          "title": "Répétition",
+          "startNodeId": "r0",
+          "stage": {
+            "background": "stories/rumba/background.svg",
+            "characters": [
+              {
+                "characterId": "naomie",
+                "position": "left"
+              },
+              {
+                "characterId": "junior",
+                "position": "right"
+              }
+            ]
+          },
+          "nodes": {
+            "r0": {
+              "id": "r0",
+              "type": "branch",
+              "branches": [
+                {
+                  "id": "b1",
+                  "conditions": [
+                    {
+                      "type": "choice_made",
+                      "chapterId": "rumba-1",
+                      "nodeId": "c1",
+                      "choiceId": "a"
+                    }
+                  ],
+                  "next": "r1a"
+                }
+              ],
+              "fallback": "r1b"
+            },
+            "r1a": {
+              "id": "r1a",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "junior",
+              "text": "J'ai repensé toute la nuit à ce que tu m'as dit. On essaie notre ancienne chanson ?",
+              "next": "c3"
+            },
+            "r1b": {
+              "id": "r1b",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "junior",
+              "text": "Tu voulais parler affaires. Voici le programme du concert.",
+              "next": "c3"
+            },
+            "c3": {
+              "id": "c3",
+              "type": "choice",
+              "prompt": "Avant la répétition, que faites-vous ?",
+              "choices": [
+                {
+                  "id": "loge",
+                  "label": "Explorer la loge de votre oncle.",
+                  "next": {
+                    "sceneId": "loge"
+                  },
+                  "hiddenWhenLocked": true
+                },
+                {
+                  "id": "excuses",
+                  "label": "Proposer à Junior de tout reprendre à zéro.",
+                  "next": "r2",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "junior",
+                      "stat": "trust",
+                      "delta": 10
+                    },
+                    {
+                      "type": "relationship",
+                      "characterId": "junior",
+                      "stat": "affection",
+                      "delta": 5
+                    }
+                  ],
+                  "pathId": "reconciliation",
+                  "lockedHint": "Vous avez pris la scène sans lui"
+                },
+                {
+                  "id": "imposer",
+                  "label": "Imposer votre propre répertoire.",
+                  "next": "r3",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "junior",
+                      "stat": "rivalry",
+                      "delta": 10
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "audacity",
+                      "delta": 2
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "renown",
+                      "delta": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            "r2": {
+              "id": "r2",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "junior",
+              "text": "D'accord. Une note après l'autre.",
+              "next": {
+                "sceneId": "concert"
+              }
+            },
+            "r3": {
+              "id": "r3",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "junior",
+              "text": "Comme tu voudras, patronne.",
+              "next": {
+                "sceneId": "concert"
+              }
+            }
+          }
+        },
+        "loge": {
+          "id": "loge",
+          "title": "La loge de l'oncle",
+          "startNodeId": "l1",
+          "stage": {
+            "background": "stories/rumba/background.svg",
+            "characters": []
+          },
+          "locked": true,
+          "nodes": {
+            "l1": {
+              "id": "l1",
+              "type": "dialogue",
+              "kind": "narration",
+              "speakerId": null,
+              "text": "Sous une pile de vinyles, un carnet couvert de l'écriture de votre oncle.",
+              "next": "l2"
+            },
+            "l2": {
+              "id": "l2",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "maman-fifi",
+              "text": "Lis la dernière page. C'est Junior qui a payé les dettes pendant ton absence.",
+              "next": "c4",
+              "stage": {
+                "background": "stories/rumba/background.svg",
+                "characters": [
+                  {
+                    "characterId": "naomie",
+                    "position": "left"
+                  },
+                  {
+                    "characterId": "maman-fifi",
+                    "position": "right"
+                  }
+                ]
+              },
+              "effects": [
+                {
+                  "type": "set_flag",
+                  "flag": "carnet",
+                  "value": true
+                }
+              ]
+            },
+            "c4": {
+              "id": "c4",
+              "type": "choice",
+              "prompt": "Que faire de ce carnet ?",
+              "choices": [
+                {
+                  "id": "montrer",
+                  "label": "Le montrer à Junior.",
+                  "next": "l3",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "junior",
+                      "stat": "trust",
+                      "delta": 15
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "verite",
+                      "value": true
+                    }
+                  ]
+                },
+                {
+                  "id": "garder",
+                  "label": "Le garder pour vous.",
+                  "next": {
+                    "sceneId": "concert"
+                  },
+                  "effects": [
+                    {
+                      "type": "stat",
+                      "stat": "renown",
+                      "delta": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            "l3": {
+              "id": "l3",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "junior",
+              "text": "Je ne voulais pas que tu reviennes par pitié.",
+              "next": {
+                "sceneId": "concert"
+              },
+              "stage": {
+                "background": "stories/rumba/background.svg",
+                "characters": [
+                  {
+                    "characterId": "naomie",
+                    "position": "left"
+                  },
+                  {
+                    "characterId": "junior",
+                    "position": "right"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "concert": {
+          "id": "concert",
+          "title": "Le soir du concert",
+          "startNodeId": "k1",
+          "stage": {
+            "background": "stories/rumba/background.svg",
+            "characters": []
+          },
+          "nodes": {
+            "k1": {
+              "id": "k1",
+              "type": "dialogue",
+              "kind": "narration",
+              "speakerId": null,
+              "text": "La salle est pleine. Le rideau tremble.",
+              "next": "k2"
+            },
+            "k2": {
+              "id": "k2",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "maman-fifi",
+              "text": "C'est à toi, ma fille.",
+              "next": "c5",
+              "stage": {
+                "background": "stories/rumba/background.svg",
+                "characters": [
+                  {
+                    "characterId": "naomie",
+                    "position": "left"
+                  },
+                  {
+                    "characterId": "maman-fifi",
+                    "position": "right"
+                  }
+                ]
+              }
+            },
+            "c5": {
+              "id": "c5",
+              "type": "choice",
+              "prompt": "Comment entrez-vous en scène ?",
+              "choices": [
+                {
+                  "id": "duo",
+                  "label": "Tendre la main à Junior.",
+                  "next": "k3",
+                  "conditions": [
+                    {
+                      "type": "relationship",
+                      "characterId": "junior",
+                      "stat": "affection",
+                      "min": 10
+                    }
+                  ],
+                  "lockedHint": "Affection de Junior insuffisante"
+                },
+                {
+                  "id": "solo",
+                  "label": "Chanter seule.",
+                  "next": {
+                    "endingId": "solo"
+                  }
+                }
+              ]
+            },
+            "k3": {
+              "id": "k3",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "junior",
+              "text": "Je suis là.",
+              "next": "k4",
+              "stage": {
+                "background": "stories/rumba/background.svg",
+                "characters": [
+                  {
+                    "characterId": "naomie",
+                    "position": "left"
+                  },
+                  {
+                    "characterId": "junior",
+                    "position": "right"
+                  }
+                ]
+              }
+            },
+            "k4": {
+              "id": "k4",
+              "type": "branch",
+              "branches": [
+                {
+                  "id": "b1",
+                  "conditions": [
+                    {
+                      "type": "flag",
+                      "flag": "verite",
+                      "equals": true
+                    },
+                    {
+                      "type": "relationship",
+                      "characterId": "junior",
+                      "stat": "trust",
+                      "min": 15
+                    }
+                  ],
+                  "next": {
+                    "endingId": "carnet"
+                  }
+                }
+              ],
+              "fallback": {
+                "endingId": "duo"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

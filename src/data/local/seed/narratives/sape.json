@@ -1,0 +1,201 @@
+{
+  "storyId": "sape",
+  "schemaVersion": 2,
+  "stats": [
+    {
+      "id": "panache",
+      "label": "Panache",
+      "min": 0,
+      "max": 20,
+      "initial": 0
+    }
+  ],
+  "relationshipStats": [
+    {
+      "id": "friendship",
+      "label": "Amitié",
+      "min": -100,
+      "max": 100,
+      "initial": 0
+    },
+    {
+      "id": "affection",
+      "label": "Affection",
+      "min": -100,
+      "max": 100,
+      "initial": 0
+    }
+  ],
+  "endings": [
+    {
+      "id": "sape-ea",
+      "kind": "good",
+      "title": "Né pour briller",
+      "text": "Vous avez atteint la fin de cet extrait de démonstration. La suite de l'histoire n'est pas encore écrite."
+    },
+    {
+      "id": "sape-eb",
+      "kind": "neutral",
+      "title": "Personne ne vous croit",
+      "text": "Vous avez atteint la fin de cet extrait de démonstration. La suite de l'histoire n'est pas encore écrite."
+    }
+  ],
+  "chapters": [
+    {
+      "chapterId": "sape-1",
+      "storyId": "sape",
+      "startSceneId": "sape-ouverture",
+      "scenes": {
+        "sape-ouverture": {
+          "id": "sape-ouverture",
+          "title": "La rue en fête",
+          "startNodeId": "n1",
+          "stage": {
+            "background": "stories/sape/background.svg",
+            "characters": []
+          },
+          "nodes": {
+            "n1": {
+              "id": "n1",
+              "type": "dialogue",
+              "kind": "narration",
+              "speakerId": null,
+              "text": "À Bandal, la rue s'est transformée en podium. Quelqu'un crie votre nom. Enfin, celui de votre cousin.",
+              "next": {
+                "sceneId": "sape-rencontre"
+              }
+            }
+          }
+        },
+        "sape-rencontre": {
+          "id": "sape-rencontre",
+          "title": "Le podium",
+          "startNodeId": "n2",
+          "stage": {
+            "background": "stories/sape/background.svg",
+            "characters": [
+              {
+                "characterId": "christian",
+                "position": "left"
+              },
+              {
+                "characterId": "ornella",
+                "position": "right"
+              }
+            ]
+          },
+          "nodes": {
+            "n2": {
+              "id": "n2",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "ornella",
+              "text": "Maestro ! On n'attendait plus que vous pour le défilé.",
+              "next": "n3"
+            },
+            "n3": {
+              "id": "n3",
+              "type": "dialogue",
+              "kind": "thought",
+              "speakerId": "christian",
+              "text": "Je voulais juste rendre ce costume…",
+              "next": "c1"
+            },
+            "c1": {
+              "id": "c1",
+              "type": "choice",
+              "prompt": "La foule applaudit déjà.",
+              "choices": [
+                {
+                  "id": "a",
+                  "label": "Saluer avec panache.",
+                  "next": "ra",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "ornella",
+                      "delta": 10,
+                      "stat": "friendship"
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "panache",
+                      "delta": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "b",
+                  "label": "Avouer la vérité.",
+                  "next": "rb",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "ornella",
+                      "delta": -5,
+                      "stat": "friendship"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "defiant",
+                      "value": true
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "panache",
+                      "delta": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            "ra": {
+              "id": "ra",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "ornella",
+              "text": "Quelle élégance ! Vous ouvrez le défilé.",
+              "next": "br"
+            },
+            "rb": {
+              "id": "rb",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "ornella",
+              "text": "Et modeste avec ça ! Un vrai maestro.",
+              "next": "br"
+            },
+            "br": {
+              "id": "br",
+              "type": "branch",
+              "branches": [
+                {
+                  "conditions": [
+                    {
+                      "type": "relationship",
+                      "characterId": "ornella",
+                      "min": 5,
+                      "stat": "friendship"
+                    }
+                  ],
+                  "next": "ea"
+                }
+              ],
+              "fallback": "eb"
+            },
+            "ea": {
+              "id": "ea",
+              "type": "end",
+              "endingId": "sape-ea"
+            },
+            "eb": {
+              "id": "eb",
+              "type": "end",
+              "endingId": "sape-eb"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

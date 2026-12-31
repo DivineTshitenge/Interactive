@@ -1,0 +1,752 @@
+{
+  "bodies": [
+    {
+      "id": "a1",
+      "name": "Caramel",
+      "rig": "a",
+      "layers": [
+        {
+          "depth": "body",
+          "asset": "bodies/a1.svg"
+        }
+      ]
+    },
+    {
+      "id": "a2",
+      "name": "Ébène",
+      "rig": "a",
+      "layers": [
+        {
+          "depth": "body",
+          "asset": "bodies/a2.svg"
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "Cannelle",
+      "rig": "a",
+      "layers": [
+        {
+          "depth": "body",
+          "asset": "bodies/a3.svg"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "Ébène",
+      "rig": "b",
+      "layers": [
+        {
+          "depth": "body",
+          "asset": "bodies/b1.svg"
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "name": "Caramel",
+      "rig": "b",
+      "layers": [
+        {
+          "depth": "body",
+          "asset": "bodies/b2.svg"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "robe-soleil",
+      "name": "Robe Soleil de Gombe",
+      "category": "clothing",
+      "slot": "outfit",
+      "layers": [
+        {
+          "depth": "clothing",
+          "asset": "wardrobe/robe-soleil/clothing.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "price": null
+    },
+    {
+      "id": "liputa-emeraude",
+      "name": "Liputa émeraude",
+      "category": "clothing",
+      "slot": "outfit",
+      "layers": [
+        {
+          "depth": "clothing",
+          "asset": "wardrobe/liputa-emeraude/clothing.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "price": null
+    },
+    {
+      "id": "ensemble-kuba",
+      "name": "Ensemble velours kuba",
+      "category": "clothing",
+      "slot": "outfit",
+      "layers": [
+        {
+          "depth": "clothing",
+          "asset": "wardrobe/ensemble-kuba/clothing.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "price": null
+    },
+    {
+      "id": "tailleur-cuivre",
+      "name": "Tailleur cuivre",
+      "category": "clothing",
+      "slot": "outfit",
+      "layers": [
+        {
+          "depth": "clothing",
+          "asset": "wardrobe/tailleur-cuivre/clothing.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "price": null
+    },
+    {
+      "id": "robe-indigo",
+      "name": "Robe nuit indigo",
+      "category": "clothing",
+      "slot": "outfit",
+      "layers": [
+        {
+          "depth": "clothing",
+          "asset": "wardrobe/robe-indigo/clothing.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "price": null
+    },
+    {
+      "id": "tenue-ville",
+      "name": "Tenue de ville",
+      "category": "clothing",
+      "slot": "outfit",
+      "layers": [
+        {
+          "depth": "clothing",
+          "asset": "wardrobe/tenue-ville/clothing.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "price": null
+    },
+    {
+      "id": "trench-enquete",
+      "name": "Veste d'enquêtrice",
+      "category": "clothing",
+      "slot": "outfit",
+      "layers": [
+        {
+          "depth": "clothing",
+          "asset": "wardrobe/trench-enquete/clothing.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "price": null
+    },
+    {
+      "id": "costume-sape",
+      "name": "Costume de sapeur",
+      "category": "clothing",
+      "slot": "outfit",
+      "layers": [
+        {
+          "depth": "clothing",
+          "asset": "wardrobe/costume-sape/clothing.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "costume-rumba",
+      "name": "Costume rumba",
+      "category": "clothing",
+      "slot": "outfit",
+      "layers": [
+        {
+          "depth": "clothing",
+          "asset": "wardrobe/costume-rumba/clothing.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "costume-nuit",
+      "name": "Costume nuit",
+      "category": "clothing",
+      "slot": "outfit",
+      "layers": [
+        {
+          "depth": "clothing",
+          "asset": "wardrobe/costume-nuit/clothing.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "abacost-sable",
+      "name": "Abacost sable",
+      "category": "clothing",
+      "slot": "outfit",
+      "layers": [
+        {
+          "depth": "clothing",
+          "asset": "wardrobe/abacost-sable/clothing.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "chemise-wax",
+      "name": "Chemise wax",
+      "category": "clothing",
+      "slot": "outfit",
+      "layers": [
+        {
+          "depth": "clothing",
+          "asset": "wardrobe/chemise-wax/clothing.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "chemise-fleuve",
+      "name": "Chemise d'explorateur",
+      "category": "clothing",
+      "slot": "outfit",
+      "layers": [
+        {
+          "depth": "clothing",
+          "asset": "wardrobe/chemise-fleuve/clothing.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "escarpins-or",
+      "name": "Escarpins dorés",
+      "category": "shoes",
+      "slot": "shoes",
+      "layers": [
+        {
+          "depth": "shoes",
+          "asset": "wardrobe/escarpins-or/shoes.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "price": null
+    },
+    {
+      "id": "sandales-cuir",
+      "name": "Sandales en cuir",
+      "category": "shoes",
+      "slot": "shoes",
+      "layers": [
+        {
+          "depth": "shoes",
+          "asset": "wardrobe/sandales-cuir/shoes.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3",
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "baskets-kin",
+      "name": "Baskets Kin",
+      "category": "shoes",
+      "slot": "shoes",
+      "layers": [
+        {
+          "depth": "shoes",
+          "asset": "wardrobe/baskets-kin/shoes.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3",
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "mocassins",
+      "name": "Mocassins vernis",
+      "category": "shoes",
+      "slot": "shoes",
+      "layers": [
+        {
+          "depth": "shoes",
+          "asset": "wardrobe/mocassins/shoes.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3",
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "bottines",
+      "name": "Bottines",
+      "category": "shoes",
+      "slot": "shoes",
+      "layers": [
+        {
+          "depth": "shoes",
+          "asset": "wardrobe/bottines/shoes.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3",
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "afro",
+      "name": "Afro",
+      "category": "hair",
+      "slot": "hair",
+      "layers": [
+        {
+          "depth": "hair_back",
+          "asset": "wardrobe/afro/hair_back.svg"
+        },
+        {
+          "depth": "hair_front",
+          "asset": "wardrobe/afro/hair_front.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3",
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "puff",
+      "name": "Chignon afro",
+      "category": "hair",
+      "slot": "hair",
+      "layers": [
+        {
+          "depth": "hair_back",
+          "asset": "wardrobe/puff/hair_back.svg"
+        },
+        {
+          "depth": "hair_front",
+          "asset": "wardrobe/puff/hair_front.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "price": null
+    },
+    {
+      "id": "tresses",
+      "name": "Tresses longues",
+      "category": "hair",
+      "slot": "hair",
+      "layers": [
+        {
+          "depth": "hair_back",
+          "asset": "wardrobe/tresses/hair_back.svg"
+        },
+        {
+          "depth": "hair_front",
+          "asset": "wardrobe/tresses/hair_front.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "price": null
+    },
+    {
+      "id": "bantu",
+      "name": "Nœuds bantous",
+      "category": "hair",
+      "slot": "hair",
+      "layers": [
+        {
+          "depth": "hair_back",
+          "asset": "wardrobe/bantu/hair_back.svg"
+        },
+        {
+          "depth": "hair_front",
+          "asset": "wardrobe/bantu/hair_front.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "price": null
+    },
+    {
+      "id": "foulard",
+      "name": "Foulard noué",
+      "category": "hair",
+      "slot": "hair",
+      "layers": [
+        {
+          "depth": "hair_back",
+          "asset": "wardrobe/foulard/hair_back.svg"
+        },
+        {
+          "depth": "hair_front",
+          "asset": "wardrobe/foulard/hair_front.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "price": null
+    },
+    {
+      "id": "foulard-vert",
+      "name": "Foulard émeraude",
+      "category": "hair",
+      "slot": "hair",
+      "layers": [
+        {
+          "depth": "hair_back",
+          "asset": "wardrobe/foulard-vert/hair_back.svg"
+        },
+        {
+          "depth": "hair_front",
+          "asset": "wardrobe/foulard-vert/hair_front.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "price": null
+    },
+    {
+      "id": "degrade",
+      "name": "Dégradé",
+      "category": "hair",
+      "slot": "hair",
+      "layers": [
+        {
+          "depth": "hair_front",
+          "asset": "wardrobe/degrade/hair_front.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "locs",
+      "name": "Locks",
+      "category": "hair",
+      "slot": "hair",
+      "layers": [
+        {
+          "depth": "hair_back",
+          "asset": "wardrobe/locs/hair_back.svg"
+        },
+        {
+          "depth": "hair_front",
+          "asset": "wardrobe/locs/hair_front.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "barbe",
+      "name": "Dégradé et barbe",
+      "category": "hair",
+      "slot": "hair",
+      "layers": [
+        {
+          "depth": "hair_front",
+          "asset": "wardrobe/barbe/hair_front.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "gris",
+      "name": "Tempes grises",
+      "category": "hair",
+      "slot": "hair",
+      "layers": [
+        {
+          "depth": "hair_front",
+          "asset": "wardrobe/gris/hair_front.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "creoles",
+      "name": "Créoles dorées",
+      "category": "accessory",
+      "slot": "head",
+      "layers": [
+        {
+          "depth": "accessory_head",
+          "asset": "wardrobe/creoles/accessory_head.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "price": null
+    },
+    {
+      "id": "lunettes",
+      "name": "Lunettes rondes",
+      "category": "accessory",
+      "slot": "head",
+      "layers": [
+        {
+          "depth": "accessory_head",
+          "asset": "wardrobe/lunettes/accessory_head.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3",
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "solaires",
+      "name": "Lunettes de soleil",
+      "category": "accessory",
+      "slot": "head",
+      "layers": [
+        {
+          "depth": "accessory_head",
+          "asset": "wardrobe/solaires/accessory_head.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3",
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "collier",
+      "name": "Collier pendentif",
+      "category": "accessory",
+      "slot": "neck",
+      "layers": [
+        {
+          "depth": "accessory_body",
+          "asset": "wardrobe/collier/accessory_body.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3",
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "perles",
+      "name": "Collier de perles",
+      "category": "accessory",
+      "slot": "neck",
+      "layers": [
+        {
+          "depth": "accessory_body",
+          "asset": "wardrobe/perles/accessory_body.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3",
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "sac",
+      "name": "Sac à main",
+      "category": "accessory",
+      "slot": "hand",
+      "layers": [
+        {
+          "depth": "accessory_body",
+          "asset": "wardrobe/sac/accessory_body.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "price": null
+    },
+    {
+      "id": "chapeau",
+      "name": "Fedora",
+      "category": "accessory",
+      "slot": "head",
+      "layers": [
+        {
+          "depth": "accessory_head",
+          "asset": "wardrobe/chapeau/accessory_head.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "b1",
+        "b2"
+      ],
+      "price": null
+    },
+    {
+      "id": "noeud",
+      "name": "Nœud papillon",
+      "category": "accessory",
+      "slot": "neck",
+      "layers": [
+        {
+          "depth": "accessory_body",
+          "asset": "wardrobe/noeud/accessory_body.svg"
+        }
+      ],
+      "compatibleBodies": [
+        "b1",
+        "b2"
+      ],
+      "price": null
+    }
+  ],
+  "defaultAppearance": {
+    "bodyId": "a3",
+    "outfit": {
+      "outfit": "robe-soleil",
+      "shoes": "escarpins-or",
+      "hair": "afro",
+      "head": "creoles"
+    }
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "storyId": "cuivre",
+  "schemaVersion": 2,
+  "stats": [
+    {
+      "id": "aplomb",
+      "label": "Aplomb",
+      "min": 0,
+      "max": 20,
+      "initial": 0
+    }
+  ],
+  "relationshipStats": [
+    {
+      "id": "affection",
+      "label": "Affection",
+      "min": -100,
+      "max": 100,
+      "initial": 0
+    },
+    {
+      "id": "trust",
+      "label": "Confiance",
+      "min": -100,
+      "max": 100,
+      "initial": 0
+    },
+    {
+      "id": "rivalry",
+      "label": "Rivalité",
+      "min": 0,
+      "max": 100,
+      "initial": 0
+    }
+  ],
+  "endings": [
+    {
+      "id": "cuivre-ea",
+      "kind": "good",
+      "title": "Bras de fer",
+      "text": "Vous avez atteint la fin de cet extrait de démonstration. La suite de l'histoire n'est pas encore écrite."
+    },
+    {
+      "id": "cuivre-eb",
+      "kind": "neutral",
+      "title": "Partie d'échecs",
+      "text": "Vous avez atteint la fin de cet extrait de démonstration. La suite de l'histoire n'est pas encore écrite."
+    }
+  ],
+  "chapters": [
+    {
+      "chapterId": "cuivre-1",
+      "storyId": "cuivre",
+      "startSceneId": "cuivre-ouverture",
+      "scenes": {
+        "cuivre-ouverture": {
+          "id": "cuivre-ouverture",
+          "title": "Le bureau",
+          "startNodeId": "n1",
+          "stage": {
+            "background": "stories/cuivre/background.svg",
+            "characters": []
+          },
+          "nodes": {
+            "n1": {
+              "id": "n1",
+              "type": "dialogue",
+              "kind": "narration",
+              "speakerId": null,
+              "text": "Les jacarandas fleurissent sur Lubumbashi. Dans votre bureau, un contrat attend.",
+              "next": {
+                "sceneId": "cuivre-rencontre"
+              }
+            }
+          }
+        },
+        "cuivre-rencontre": {
+          "id": "cuivre-rencontre",
+          "title": "La négociation",
+          "startNodeId": "n2",
+          "stage": {
+            "background": "stories/cuivre/background.svg",
+            "characters": [
+              {
+                "characterId": "ruth",
+                "position": "left"
+              },
+              {
+                "characterId": "yannick",
+                "position": "right"
+              }
+            ]
+          },
+          "nodes": {
+            "n2": {
+              "id": "n2",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "yannick",
+              "text": "Mon offre expire ce soir, madame Ilunga.",
+              "next": "c1"
+            },
+            "c1": {
+              "id": "c1",
+              "type": "choice",
+              "prompt": "Yannick vous tend un stylo.",
+              "choices": [
+                {
+                  "id": "a",
+                  "label": "Déchirer le contrat.",
+                  "next": "ra",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "yannick",
+                      "delta": 10,
+                      "stat": "affection"
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "aplomb",
+                      "delta": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "b",
+                  "label": "Faire une contre-offre.",
+                  "next": "rb",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "yannick",
+                      "delta": -5,
+                      "stat": "affection"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "defiant",
+                      "value": true
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "aplomb",
+                      "delta": 2
+                    },
+                    {
+                      "type": "relationship",
+                      "characterId": "yannick",
+                      "stat": "rivalry",
+                      "delta": 5
+                    }
+                  ]
+                }
+              ]
+            },
+            "ra": {
+              "id": "ra",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "yannick",
+              "text": "J'admire votre franchise. Dînons, et reparlons-en.",
+              "next": "br"
+            },
+            "rb": {
+              "id": "rb",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "yannick",
+              "text": "Vous négociez mieux que mes avocats. J'écoute.",
+              "next": "br"
+            },
+            "br": {
+              "id": "br",
+              "type": "branch",
+              "branches": [
+                {
+                  "conditions": [
+                    {
+                      "type": "relationship",
+                      "characterId": "yannick",
+                      "min": 5,
+                      "stat": "affection"
+                    }
+                  ],
+                  "next": "ea"
+                }
+              ],
+              "fallback": "eb"
+            },
+            "ea": {
+              "id": "ea",
+              "type": "end",
+              "endingId": "cuivre-ea"
+            },
+            "eb": {
+              "id": "eb",
+              "type": "end",
+              "endingId": "cuivre-eb"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

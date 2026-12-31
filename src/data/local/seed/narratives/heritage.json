@@ -1,0 +1,206 @@
+{
+  "storyId": "heritage",
+  "schemaVersion": 2,
+  "stats": [
+    {
+      "id": "influence",
+      "label": "Influence",
+      "min": 0,
+      "max": 20,
+      "initial": 0
+    }
+  ],
+  "relationshipStats": [
+    {
+      "id": "trust",
+      "label": "Confiance",
+      "min": -100,
+      "max": 100,
+      "initial": 0
+    },
+    {
+      "id": "affection",
+      "label": "Affection",
+      "min": -100,
+      "max": 100,
+      "initial": 0
+    },
+    {
+      "id": "rivalry",
+      "label": "Rivalité",
+      "min": 0,
+      "max": 100,
+      "initial": 0
+    }
+  ],
+  "endings": [
+    {
+      "id": "heritage-ea",
+      "kind": "neutral",
+      "title": "La loyauté",
+      "text": "Vous avez atteint la fin de cet extrait de démonstration. La suite de l'histoire n'est pas encore écrite."
+    },
+    {
+      "id": "heritage-eb",
+      "kind": "good",
+      "title": "L'audace",
+      "text": "Vous avez atteint la fin de cet extrait de démonstration. La suite de l'histoire n'est pas encore écrite."
+    }
+  ],
+  "chapters": [
+    {
+      "chapterId": "heritage-1",
+      "storyId": "heritage",
+      "startSceneId": "heritage-ouverture",
+      "scenes": {
+        "heritage-ouverture": {
+          "id": "heritage-ouverture",
+          "title": "La réception",
+          "startNodeId": "n1",
+          "stage": {
+            "background": "stories/heritage/background.svg",
+            "characters": []
+          },
+          "nodes": {
+            "n1": {
+              "id": "n1",
+              "type": "dialogue",
+              "kind": "narration",
+              "speakerId": null,
+              "text": "Les bougainvilliers débordent des murs de la villa. Toute la famille est réunie.",
+              "next": {
+                "sceneId": "heritage-rencontre"
+              }
+            }
+          }
+        },
+        "heritage-rencontre": {
+          "id": "heritage-rencontre",
+          "title": "Face à la matriarche",
+          "startNodeId": "n2",
+          "stage": {
+            "background": "stories/heritage/background.svg",
+            "characters": [
+              {
+                "characterId": "sarah",
+                "position": "left"
+              },
+              {
+                "characterId": "mamie-therese",
+                "position": "right"
+              }
+            ]
+          },
+          "nodes": {
+            "n2": {
+              "id": "n2",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "mamie-therese",
+              "text": "Approche, ma fille. Dis-moi devant tout le monde ce que tu ferais de mon empire.",
+              "next": "c1"
+            },
+            "c1": {
+              "id": "c1",
+              "type": "choice",
+              "prompt": "Tous les regards se tournent vers vous.",
+              "choices": [
+                {
+                  "id": "a",
+                  "label": "Je le protégerais, comme vous.",
+                  "next": "ra",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "mamie-therese",
+                      "delta": 10,
+                      "stat": "trust"
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "influence",
+                      "delta": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "b",
+                  "label": "Je changerais tout.",
+                  "next": "rb",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "mamie-therese",
+                      "delta": -5,
+                      "stat": "trust"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "defiant",
+                      "value": true
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "influence",
+                      "delta": 2
+                    },
+                    {
+                      "type": "relationship",
+                      "characterId": "patrick",
+                      "stat": "rivalry",
+                      "delta": 5
+                    }
+                  ]
+                }
+              ]
+            },
+            "ra": {
+              "id": "ra",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "mamie-therese",
+              "text": "Protéger, c'est bien. Le faire grandir, c'est mieux.",
+              "next": "br"
+            },
+            "rb": {
+              "id": "rb",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "mamie-therese",
+              "text": "Enfin quelqu'un qui ose me parler franchement.",
+              "next": "br"
+            },
+            "br": {
+              "id": "br",
+              "type": "branch",
+              "branches": [
+                {
+                  "conditions": [
+                    {
+                      "type": "relationship",
+                      "characterId": "mamie-therese",
+                      "min": 5,
+                      "stat": "trust"
+                    }
+                  ],
+                  "next": "ea"
+                }
+              ],
+              "fallback": "eb"
+            },
+            "ea": {
+              "id": "ea",
+              "type": "end",
+              "endingId": "heritage-ea"
+            },
+            "eb": {
+              "id": "eb",
+              "type": "end",
+              "endingId": "heritage-eb"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "storyId": "fleuve",
+  "schemaVersion": 2,
+  "stats": [
+    {
+      "id": "courage",
+      "label": "Courage",
+      "min": 0,
+      "max": 20,
+      "initial": 0
+    }
+  ],
+  "relationshipStats": [
+    {
+      "id": "trust",
+      "label": "Confiance",
+      "min": -100,
+      "max": 100,
+      "initial": 0
+    },
+    {
+      "id": "friendship",
+      "label": "Amitié",
+      "min": -100,
+      "max": 100,
+      "initial": 0
+    }
+  ],
+  "endings": [
+    {
+      "id": "fleuve-ea",
+      "kind": "good",
+      "title": "Mousse d'un jour",
+      "text": "Vous avez atteint la fin de cet extrait de démonstration. La suite de l'histoire n'est pas encore écrite."
+    },
+    {
+      "id": "fleuve-eb",
+      "kind": "neutral",
+      "title": "Un visage connu",
+      "text": "Vous avez atteint la fin de cet extrait de démonstration. La suite de l'histoire n'est pas encore écrite."
+    }
+  ],
+  "chapters": [
+    {
+      "chapterId": "fleuve-1",
+      "storyId": "fleuve",
+      "startSceneId": "fleuve-ouverture",
+      "scenes": {
+        "fleuve-ouverture": {
+          "id": "fleuve-ouverture",
+          "title": "Le port à l'aube",
+          "startNodeId": "n1",
+          "stage": {
+            "background": "stories/fleuve/background.svg",
+            "characters": []
+          },
+          "nodes": {
+            "n1": {
+              "id": "n1",
+              "type": "dialogue",
+              "kind": "narration",
+              "speakerId": null,
+              "text": "Le soleil se lève sur le fleuve. La barge s'apprête à larguer les amarres.",
+              "next": {
+                "sceneId": "fleuve-rencontre"
+              }
+            }
+          }
+        },
+        "fleuve-rencontre": {
+          "id": "fleuve-rencontre",
+          "title": "Sur la barge",
+          "startNodeId": "n2",
+          "stage": {
+            "background": "stories/fleuve/background.svg",
+            "characters": [
+              {
+                "characterId": "elie",
+                "position": "left"
+              },
+              {
+                "characterId": "aicha",
+                "position": "right"
+              }
+            ]
+          },
+          "nodes": {
+            "n2": {
+              "id": "n2",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "aicha",
+              "text": "Pas de passagers. Surtout pas ceux qui posent des questions.",
+              "next": "c1"
+            },
+            "c1": {
+              "id": "c1",
+              "type": "choice",
+              "prompt": "La capitaine s'éloigne déjà.",
+              "choices": [
+                {
+                  "id": "a",
+                  "label": "Proposer de travailler à bord.",
+                  "next": "ra",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "aicha",
+                      "delta": 10,
+                      "stat": "trust"
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "courage",
+                      "delta": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "b",
+                  "label": "Lui montrer la photo de votre frère.",
+                  "next": "rb",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "aicha",
+                      "delta": -5,
+                      "stat": "trust"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "defiant",
+                      "value": true
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "courage",
+                      "delta": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            "ra": {
+              "id": "ra",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "aicha",
+              "text": "Tu sais tenir une amarre ? On verra bien. Monte.",
+              "next": "br"
+            },
+            "rb": {
+              "id": "rb",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "aicha",
+              "text": "…Où as-tu eu cette photo ? Monte. Vite.",
+              "next": "br"
+            },
+            "br": {
+              "id": "br",
+              "type": "branch",
+              "branches": [
+                {
+                  "conditions": [
+                    {
+                      "type": "relationship",
+                      "characterId": "aicha",
+                      "min": 5,
+                      "stat": "trust"
+                    }
+                  ],
+                  "next": "ea"
+                }
+              ],
+              "fallback": "eb"
+            },
+            "ea": {
+              "id": "ea",
+              "type": "end",
+              "endingId": "fleuve-ea"
+            },
+            "eb": {
+              "id": "eb",
+              "type": "end",
+              "endingId": "fleuve-eb"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

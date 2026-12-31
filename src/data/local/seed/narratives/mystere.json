@@ -1,0 +1,750 @@
+{
+  "storyId": "mystere",
+  "schemaVersion": 2,
+  "stats": [
+    {
+      "id": "clues",
+      "label": "Indices",
+      "min": 0,
+      "max": 20,
+      "initial": 0
+    },
+    {
+      "id": "suspicion",
+      "label": "Soupçons",
+      "min": 0,
+      "max": 20,
+      "initial": 0
+    }
+  ],
+  "relationshipStats": [
+    {
+      "id": "trust",
+      "label": "Confiance",
+      "min": -100,
+      "max": 100,
+      "initial": 0
+    },
+    {
+      "id": "friendship",
+      "label": "Amitié",
+      "min": -100,
+      "max": 100,
+      "initial": 0
+    },
+    {
+      "id": "rivalry",
+      "label": "Rivalité",
+      "min": 0,
+      "max": 100,
+      "initial": 0
+    }
+  ],
+  "initialRelationships": {
+    "kabeya": {
+      "rivalry": 5
+    },
+    "divine": {
+      "trust": 5
+    }
+  },
+  "endings": [
+    {
+      "id": "une",
+      "kind": "good",
+      "title": "À la une",
+      "text": "Grâce aux preuves réunies avec Kabeya, votre enquête paraît à l'aube. Gombe se réveille en connaissant la vérité."
+    },
+    {
+      "id": "alliance",
+      "kind": "neutral",
+      "title": "Alliance fragile",
+      "text": "Kabeya vous protège, mais le dossier reste incomplet. Vous savez tous les deux que l'affaire ne fait que commencer."
+    },
+    {
+      "id": "cavale",
+      "kind": "bad",
+      "title": "Cavale sous la pluie",
+      "text": "Seule et traquée, vous quittez Kinshasa avant le lever du jour. La clé USB brûle dans votre poche."
+    },
+    {
+      "id": "source",
+      "kind": "secret",
+      "title": "La voix de Divine",
+      "text": "Votre source sort de l'ombre et témoigne à visage découvert. Ensemble, vous faites tomber tout le réseau."
+    }
+  ],
+  "chapters": [
+    {
+      "chapterId": "mystere-1",
+      "storyId": "mystere",
+      "startSceneId": "boulevard",
+      "scenes": {
+        "boulevard": {
+          "id": "boulevard",
+          "title": "Sous la pluie",
+          "startNodeId": "n1",
+          "stage": {
+            "background": "stories/mystere/background.svg",
+            "characters": []
+          },
+          "nodes": {
+            "n1": {
+              "id": "n1",
+              "type": "dialogue",
+              "kind": "narration",
+              "speakerId": null,
+              "text": "La pluie martèle le boulevard du 30 Juin. Votre informateur a vingt minutes de retard.",
+              "next": "n2"
+            },
+            "n2": {
+              "id": "n2",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "kabeya",
+              "text": "Madame, vous attendez quelqu'un qui ne viendra pas ce soir.",
+              "next": "n3",
+              "stage": {
+                "background": "stories/mystere/background.svg",
+                "characters": [
+                  {
+                    "characterId": "grace",
+                    "position": "left"
+                  },
+                  {
+                    "characterId": "kabeya",
+                    "position": "right"
+                  }
+                ]
+              }
+            },
+            "n3": {
+              "id": "n3",
+              "type": "dialogue",
+              "kind": "thought",
+              "speakerId": "grace",
+              "text": "Comment sait-il qui j'attends ?",
+              "next": "c1"
+            },
+            "c1": {
+              "id": "c1",
+              "type": "choice",
+              "prompt": "L'inspecteur vous tend un parapluie.",
+              "choices": [
+                {
+                  "id": "a",
+                  "label": "Le suivre jusqu'au commissariat.",
+                  "next": "ra",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "kabeya",
+                      "stat": "trust",
+                      "delta": 10
+                    },
+                    {
+                      "type": "unlock_scene",
+                      "sceneId": "archives"
+                    }
+                  ]
+                },
+                {
+                  "id": "b",
+                  "label": "Disparaître dans la foule.",
+                  "next": "rb",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "kabeya",
+                      "stat": "trust",
+                      "delta": -5
+                    },
+                    {
+                      "type": "relationship",
+                      "characterId": "kabeya",
+                      "stat": "rivalry",
+                      "delta": 10
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "suspicion",
+                      "delta": 3
+                    },
+                    {
+                      "type": "close_path",
+                      "pathId": "police"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "defiant",
+                      "value": true
+                    }
+                  ]
+                }
+              ]
+            },
+            "ra": {
+              "id": "ra",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "kabeya",
+              "text": "Sage décision. Montez, on nous observe.",
+              "next": {
+                "sceneId": "appel"
+              }
+            },
+            "rb": {
+              "id": "rb",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "kabeya",
+              "text": "Vous ne pourrez pas courir longtemps, Grâce !",
+              "next": {
+                "sceneId": "appel"
+              }
+            }
+          }
+        },
+        "appel": {
+          "id": "appel",
+          "title": "L'appel anonyme",
+          "startNodeId": "p1",
+          "stage": {
+            "background": "stories/mystere/background.svg",
+            "characters": []
+          },
+          "nodes": {
+            "p1": {
+              "id": "p1",
+              "type": "dialogue",
+              "kind": "narration",
+              "speakerId": null,
+              "text": "Minuit. Votre téléphone vibre. Numéro masqué.",
+              "next": "p2"
+            },
+            "p2": {
+              "id": "p2",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "divine",
+              "text": "Ne raccrochez pas. La clé USB contient un second dossier.",
+              "next": "c2",
+              "stage": {
+                "background": "stories/mystere/background.svg",
+                "characters": [
+                  {
+                    "characterId": "grace",
+                    "position": "left"
+                  },
+                  {
+                    "characterId": "divine",
+                    "position": "right"
+                  }
+                ]
+              }
+            },
+            "c2": {
+              "id": "c2",
+              "type": "choice",
+              "prompt": "Cette voix vous dit quelque chose.",
+              "choices": [
+                {
+                  "id": "confier",
+                  "label": "Lui faire confiance et noter l'adresse.",
+                  "next": "p3",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "divine",
+                      "stat": "trust",
+                      "delta": 10
+                    },
+                    {
+                      "type": "relationship",
+                      "characterId": "divine",
+                      "stat": "friendship",
+                      "delta": 5
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "clues",
+                      "delta": 2
+                    },
+                    {
+                      "type": "unlock_scene",
+                      "sceneId": "quai"
+                    }
+                  ]
+                },
+                {
+                  "id": "pieger",
+                  "label": "Prolonger l'appel pour la localiser.",
+                  "next": "p4",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "divine",
+                      "stat": "trust",
+                      "delta": -10
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "clues",
+                      "delta": 1
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "suspicion",
+                      "delta": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "p3": {
+              "id": "p3",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "divine",
+              "text": "Demain, au quai. Venez seule.",
+              "next": "e1"
+            },
+            "p4": {
+              "id": "p4",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "divine",
+              "text": "Vous venez de faire une erreur.",
+              "next": "e2"
+            },
+            "e1": {
+              "id": "e1",
+              "type": "end",
+              "title": "Un rendez-vous au quai",
+              "text": "Vous avez une piste et une alliée possible. Il reste trente-six heures."
+            },
+            "e2": {
+              "id": "e2",
+              "type": "end",
+              "title": "Ligne coupée",
+              "text": "L'appel venait des environs du fleuve. Votre source ne rappellera pas de sitôt."
+            }
+          }
+        }
+      }
+    },
+    {
+      "chapterId": "mystere-2",
+      "storyId": "mystere",
+      "startSceneId": "redaction",
+      "scenes": {
+        "redaction": {
+          "id": "redaction",
+          "title": "La rédaction",
+          "startNodeId": "d1",
+          "stage": {
+            "background": "stories/mystere/background.svg",
+            "characters": []
+          },
+          "nodes": {
+            "d1": {
+              "id": "d1",
+              "type": "dialogue",
+              "kind": "narration",
+              "speakerId": null,
+              "text": "Les bureaux sont déserts. Sur l'écran, un nom apparaît : celui de votre rédacteur en chef.",
+              "next": "d2"
+            },
+            "d2": {
+              "id": "d2",
+              "type": "branch",
+              "branches": [
+                {
+                  "id": "b1",
+                  "conditions": [
+                    {
+                      "type": "flag",
+                      "flag": "defiant",
+                      "equals": true
+                    }
+                  ],
+                  "next": "d3b"
+                }
+              ],
+              "fallback": "d3a"
+            },
+            "d3a": {
+              "id": "d3a",
+              "type": "dialogue",
+              "kind": "narration",
+              "speakerId": null,
+              "text": "Un message de Kabeya : « Les archives du commissariat vous sont ouvertes. »",
+              "next": "c3"
+            },
+            "d3b": {
+              "id": "d3b",
+              "type": "dialogue",
+              "kind": "narration",
+              "speakerId": null,
+              "text": "Votre photo circule déjà dans les commissariats.",
+              "next": "c3"
+            },
+            "c3": {
+              "id": "c3",
+              "type": "choice",
+              "prompt": "Où chercher la preuve manquante ?",
+              "choices": [
+                {
+                  "id": "archives",
+                  "label": "Fouiller les archives avec Kabeya.",
+                  "next": {
+                    "sceneId": "archives"
+                  },
+                  "pathId": "police",
+                  "lockedHint": "Kabeya vous recherche"
+                },
+                {
+                  "id": "quai",
+                  "label": "Rejoindre Divine au quai.",
+                  "next": {
+                    "sceneId": "quai"
+                  },
+                  "hiddenWhenLocked": true
+                },
+                {
+                  "id": "seule",
+                  "label": "Forcer le bureau du rédacteur en chef.",
+                  "next": "d4",
+                  "effects": [
+                    {
+                      "type": "stat",
+                      "stat": "clues",
+                      "delta": 2
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "suspicion",
+                      "delta": 3
+                    }
+                  ]
+                }
+              ]
+            },
+            "d4": {
+              "id": "d4",
+              "type": "dialogue",
+              "kind": "narration",
+              "speakerId": null,
+              "text": "Un registre de paiements. Derrière vous, l'alarme se déclenche.",
+              "next": {
+                "sceneId": "aube"
+              }
+            }
+          }
+        },
+        "archives": {
+          "id": "archives",
+          "title": "Les archives",
+          "startNodeId": "a1",
+          "stage": {
+            "background": "stories/mystere/background.svg",
+            "characters": [
+              {
+                "characterId": "grace",
+                "position": "left"
+              },
+              {
+                "characterId": "kabeya",
+                "position": "right"
+              }
+            ]
+          },
+          "locked": true,
+          "nodes": {
+            "a1": {
+              "id": "a1",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "kabeya",
+              "text": "Ce carton n'existe officiellement pas. Je risque ma carrière.",
+              "next": "c4"
+            },
+            "c4": {
+              "id": "c4",
+              "type": "choice",
+              "prompt": "Kabeya attend votre réponse.",
+              "choices": [
+                {
+                  "id": "partager",
+                  "label": "Lui remettre une copie de la clé.",
+                  "next": "a2",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "kabeya",
+                      "stat": "trust",
+                      "delta": 10
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "clues",
+                      "delta": 3
+                    }
+                  ]
+                },
+                {
+                  "id": "garder",
+                  "label": "Garder vos fichiers pour vous.",
+                  "next": "a3",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "kabeya",
+                      "stat": "rivalry",
+                      "delta": 5
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "clues",
+                      "delta": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "a2": {
+              "id": "a2",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "kabeya",
+              "text": "Alors on va jusqu'au bout ensemble.",
+              "next": {
+                "sceneId": "aube"
+              }
+            },
+            "a3": {
+              "id": "a3",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "kabeya",
+              "text": "Toujours aussi méfiante.",
+              "next": {
+                "sceneId": "aube"
+              }
+            }
+          }
+        },
+        "quai": {
+          "id": "quai",
+          "title": "Le quai",
+          "startNodeId": "q1",
+          "stage": {
+            "background": "stories/mystere/background.svg",
+            "characters": [
+              {
+                "characterId": "grace",
+                "position": "left"
+              },
+              {
+                "characterId": "divine",
+                "position": "right"
+              }
+            ]
+          },
+          "locked": true,
+          "nodes": {
+            "q1": {
+              "id": "q1",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "divine",
+              "text": "Je suis la comptable du journal. J'ai tout vu passer.",
+              "next": "c5"
+            },
+            "c5": {
+              "id": "c5",
+              "type": "choice",
+              "prompt": "Divine tremble.",
+              "choices": [
+                {
+                  "id": "proteger",
+                  "label": "Lui promettre de la protéger.",
+                  "next": "q2",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "divine",
+                      "stat": "trust",
+                      "delta": 10
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "clues",
+                      "delta": 3
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "temoin",
+                      "value": true
+                    }
+                  ]
+                },
+                {
+                  "id": "presser",
+                  "label": "Exiger les documents tout de suite.",
+                  "next": "q3",
+                  "effects": [
+                    {
+                      "type": "relationship",
+                      "characterId": "divine",
+                      "stat": "trust",
+                      "delta": -10
+                    },
+                    {
+                      "type": "stat",
+                      "stat": "clues",
+                      "delta": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            "q2": {
+              "id": "q2",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "divine",
+              "text": "Alors je parlerai. À visage découvert.",
+              "next": {
+                "sceneId": "aube"
+              }
+            },
+            "q3": {
+              "id": "q3",
+              "type": "dialogue",
+              "kind": "speech",
+              "speakerId": "divine",
+              "text": "Prenez-les et oubliez-moi.",
+              "next": {
+                "sceneId": "aube"
+              }
+            }
+          }
+        },
+        "aube": {
+          "id": "aube",
+          "title": "Avant l'aube",
+          "startNodeId": "z1",
+          "stage": {
+            "background": "stories/mystere/background.svg",
+            "characters": []
+          },
+          "nodes": {
+            "z1": {
+              "id": "z1",
+              "type": "dialogue",
+              "kind": "narration",
+              "speakerId": null,
+              "text": "Cinq heures. L'imprimeur attend votre décision.",
+              "next": "c6"
+            },
+            "c6": {
+              "id": "c6",
+              "type": "choice",
+              "prompt": "Que publiez-vous ?",
+              "choices": [
+                {
+                  "id": "publier",
+                  "label": "Toute l'enquête.",
+                  "next": "z2",
+                  "conditions": [
+                    {
+                      "type": "stat",
+                      "stat": "clues",
+                      "min": 4
+                    }
+                  ],
+                  "lockedHint": "Il faut au moins 4 indices"
+                },
+                {
+                  "id": "fuir",
+                  "label": "Rien. Quitter la ville.",
+                  "next": {
+                    "endingId": "cavale"
+                  }
+                },
+                {
+                  "id": "attendre",
+                  "label": "Une version prudente.",
+                  "next": "z3"
+                }
+              ]
+            },
+            "z2": {
+              "id": "z2",
+              "type": "branch",
+              "branches": [
+                {
+                  "id": "b1",
+                  "conditions": [
+                    {
+                      "type": "flag",
+                      "flag": "temoin",
+                      "equals": true
+                    },
+                    {
+                      "type": "relationship",
+                      "characterId": "divine",
+                      "stat": "trust",
+                      "min": 20
+                    }
+                  ],
+                  "next": {
+                    "endingId": "source"
+                  }
+                },
+                {
+                  "id": "b2",
+                  "conditions": [
+                    {
+                      "type": "relationship",
+                      "characterId": "kabeya",
+                      "stat": "trust",
+                      "min": 15
+                    }
+                  ],
+                  "next": {
+                    "endingId": "une"
+                  }
+                }
+              ],
+              "fallback": "z3"
+            },
+            "z3": {
+              "id": "z3",
+              "type": "branch",
+              "branches": [
+                {
+                  "id": "b1",
+                  "conditions": [
+                    {
+                      "type": "stat",
+                      "stat": "suspicion",
+                      "min": 5
+                    }
+                  ],
+                  "next": {
+                    "endingId": "cavale"
+                  }
+                }
+              ],
+              "fallback": {
+                "endingId": "alliance"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
