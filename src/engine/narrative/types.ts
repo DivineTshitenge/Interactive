@@ -24,6 +24,10 @@ export interface StageCharacter {
   animation?: CharacterAnimation;
   /** Durée de l'animation, en millisecondes. */
   animationMs?: number;
+  /** Illustration de repli du personnage, distincte des calques. */
+  illustration?: AssetKey;
+  /** Première variante dont les conditions passent ; sinon expression, animation et illustration de repli. */
+  variants?: StageCharacterVariant[];
 }
 
 export type Ambiance = "warm" | "night" | "tense" | "dreamy" | "melancholy";
@@ -32,6 +36,8 @@ export interface Stage {
   /** Vide : le décor par défaut de l'histoire est utilisé. */
   background: AssetKey;
   characters: StageCharacter[];
+  /** Première variante dont les conditions passent ; sinon `background`. */
+  variants?: StageVariant[];
 }
 
 /**
@@ -39,6 +45,60 @@ export interface Stage {
  * une autre scène du chapitre ou une fin de l'histoire.
  */
 export type Target = Id | { sceneId: Id; nodeId?: Id } | { endingId: Id };
+
+export type KnowledgeSource = "witnessed" | "told" | "present";
+
+export type StoryVariableKind = "number" | "boolean" | "text";
+
+export type StoryVariableValue = number | boolean | string;
+
+/** Variable d'histoire typée. Les bornes ne s'appliquent qu'aux nombres. */
+export interface StoryVariableDefinition {
+  id: Id;
+  label: string;
+  kind: StoryVariableKind;
+  initial: StoryVariableValue;
+  min?: number;
+  max?: number;
+  /** Masquée dans le journal du joueur. */
+  hidden?: boolean;
+}
+
+export interface NamedStoryEntry {
+  id: Id;
+  label: string;
+}
+
+export type StoryEventDefinition = NamedStoryEntry;
+export type StoryFactDefinition = NamedStoryEntry;
+
+export interface KnowledgeRecord {
+  characterId: Id;
+  factId: Id;
+  source: KnowledgeSource;
+}
+
+/** Première entrée dont les conditions passent. */
+export interface DialogueVariant {
+  conditions: Condition[];
+  text: string;
+  kind?: DialogueKind;
+  speakerId?: Id | null;
+}
+
+export interface StageCharacterVariant {
+  conditions: Condition[];
+  expression?: string;
+  pose?: string;
+  animation?: CharacterAnimation;
+  animationMs?: number;
+  illustration?: AssetKey;
+}
+
+export interface StageVariant {
+  conditions: Condition[];
+  background?: AssetKey;
+}
 
 export type Condition =
   | { type: "flag"; flag: string; equals: boolean }
@@ -48,6 +108,9 @@ export type Condition =
   | { type: "scene_visited"; sceneId: Id; equals?: boolean }
   | { type: "path_closed"; pathId: Id; equals?: boolean }
   | { type: "choice_made"; chapterId?: Id; nodeId: Id; choiceId: Id; equals?: boolean }
+  | { type: "variable"; variable: Id; characterId?: Id; min?: number; max?: number; equals?: StoryVariableValue }
+  | { type: "event_occurred"; eventId: Id; equals?: boolean }
+  | { type: "knows"; characterId: Id; factId: Id; source?: KnowledgeSource; equals?: boolean }
   | { type: "any"; conditions: Condition[] }
   | { type: "not"; condition: Condition };
 
@@ -57,7 +120,10 @@ export type Effect =
   | { type: "stat"; stat: Id; delta?: number; value?: number }
   | { type: "unlock_scene"; sceneId: Id }
   | { type: "close_path"; pathId: Id }
-  | { type: "trigger_ending"; endingId: Id };
+  | { type: "trigger_ending"; endingId: Id }
+  | { type: "set_variable"; variable: Id; value?: StoryVariableValue; delta?: number }
+  | { type: "record_event"; eventId: Id }
+  | { type: "grant_knowledge"; factId: Id; characterId: Id; source: KnowledgeSource };
 
 export interface Choice {
   id: Id;
@@ -73,6 +139,8 @@ export interface Choice {
   lockedHint?: string;
   /** Coût éventuel d'un choix premium (non pris en charge dans cette phase). */
   cost?: Price;
+  /** Repère discret côté lecteur, sans exposer les conséquences. */
+  important?: boolean;
 }
 
 export type DialogueKind = "speech" | "narration" | "thought";
@@ -90,6 +158,8 @@ export interface DialogueNode extends BaseNode {
   text: string;
   next: Target;
   effects?: Effect[];
+  /** Première variante dont les conditions passent ; sinon `text`, `kind` et `speakerId`. */
+  variants?: DialogueVariant[];
 }
 
 export interface ChoiceNode extends BaseNode {
@@ -245,6 +315,12 @@ export interface StoryNarrative {
   /** Statistiques suivies pour chaque personnage. */
   relationshipStats: StatDefinition[];
   initialRelationships?: Relationships;
+  /** Variables d'histoire typées. Absentes des scénarios déjà publiés. */
+  variables?: StoryVariableDefinition[];
+  /** Événements nommés, notés par `record_event`. */
+  events?: StoryEventDefinition[];
+  /** Faits que les personnages peuvent apprendre. */
+  facts?: StoryFactDefinition[];
   endings: Ending[];
   /** Chapitres jouables, dans l'ordre. */
   chapters: ChapterScript[];
@@ -287,6 +363,12 @@ export interface Consequences {
   playerName?: string;
   /** Tenues en cours, par personnage. */
   outfits?: Record<Id, CharacterAppearance>;
+  /** Valeurs des variables d'histoire. Absent des sauvegardes v1. */
+  variables?: Record<Id, StoryVariableValue>;
+  /** Événements survenus dans cette partie. Absent des sauvegardes v1. */
+  events?: Id[];
+  /** Souvenirs des personnages. Absent des sauvegardes v1. */
+  knowledge?: KnowledgeRecord[];
 }
 
 export type PlayStatus = "playing" | "chapter_end" | "story_end";

@@ -1,6 +1,7 @@
 import type { Id } from "@/domain/common";
+import { firstMatchingVariant } from "@/engine/choices";
 import { interpolateText } from "@/engine/narrative/presentation";
-import type { DialogueKind, DialogueNode, Stage } from "@/engine/narrative/types";
+import type { DialogueKind, DialogueNode, GameState, Stage, StoryNarrative } from "@/engine/narrative/types";
 
 export interface DialogueLine {
   kind: DialogueKind;
@@ -14,14 +15,19 @@ export function resolveLine(
   node: DialogueNode,
   cast: readonly { id: Id; name: string }[],
   playerName?: string,
+  context?: { state: GameState; narrative: StoryNarrative },
 ): DialogueLine {
-  const speaker = node.kind === "narration" ? undefined : cast.find((c) => c.id === node.speakerId);
+  const variant = context ? firstMatchingVariant(node.variants, context.state, context.narrative) : undefined;
+  const kind = variant?.kind ?? node.kind;
+  const speakerId = variant?.speakerId !== undefined ? variant.speakerId : node.speakerId;
+  const raw = variant?.text ?? node.text;
+  const speaker = kind === "narration" ? undefined : cast.find((c) => c.id === speakerId);
   const name = playerName?.trim();
   return {
-    kind: node.kind,
+    kind,
     speakerId: speaker?.id ?? null,
     speakerName: speaker ? (name && speaker.name ? interpolateText(speaker.name, name) : speaker.name) : null,
-    text: name ? interpolateText(node.text, name) : node.text,
+    text: name ? interpolateText(raw, name) : raw,
   };
 }
 

@@ -1,8 +1,9 @@
 import type { Id } from "@/domain/common";
 import { applyEffects, getChoiceAvailability, meetsConditions } from "@/engine/choices";
+import { initialVariables } from "@/engine/memory";
 import { initialRelationships } from "@/engine/relationships";
 import { initialStats } from "@/engine/stats";
-import { applySceneOutfits } from "./presentation";
+import { applySceneOutfits, resolveStage } from "./presentation";
 import { addUnique, findEnding, getChapter, getNode, getScene, isSceneAccessible } from "./scenes";
 import type { ChapterScript, Consequences, GameState, Scene, StoryNarrative, StoryNode, Target } from "./types";
 
@@ -22,16 +23,27 @@ export function initialConsequences(narrative: StoryNarrative): Consequences {
     visitedScenes: [],
     closedPaths: [],
     history: [],
+    variables: initialVariables(narrative.variables),
+    events: [],
+    knowledge: [],
   };
 }
 
 export function extractConsequences(state: Consequences): Consequences {
-  const { flags, stats, relationships, unlockedScenes, visitedScenes, closedPaths, history, playerName, outfits } = state;
+  const { flags, stats, relationships, unlockedScenes, visitedScenes, closedPaths, history, playerName, outfits, variables, events, knowledge } = state;
   return {
     flags, stats, relationships, unlockedScenes, visitedScenes, closedPaths, history,
     ...(playerName ? { playerName } : {}),
     ...(outfits ? { outfits } : {}),
+    ...(variables && Object.keys(variables).length ? { variables } : {}),
+    ...(events?.length ? { events } : {}),
+    ...(knowledge?.length ? { knowledge } : {}),
   };
+}
+
+function withResolvedStage(state: GameState, stage: Scene["stage"] | undefined, narrative: StoryNarrative): GameState {
+  if (!stage) return state;
+  return { ...state, stage: resolveStage(stage, { ...state, stage }, narrative) };
 }
 
 export function getCurrentScene(narrative: StoryNarrative, state: GameState): Scene {
@@ -80,7 +92,11 @@ function enter(narrative: StoryNarrative, chapter: ChapterScript, state: GameSta
           applyEffects(
             applySceneOutfits(
               (() => {
-                const entered = { ...current, sceneId: scene.id, stage: scene.stage ?? current.stage, visitedScenes: addUnique(current.visitedScenes, scene.id) };
+                const entered = withResolvedStage(
+                  { ...current, sceneId: scene.id, visitedScenes: addUnique(current.visitedScenes, scene.id) },
+                  scene.stage ?? current.stage ?? undefined,
+                  narrative,
+                );
                 delete entered.lookChosenFor;
                 return entered;
               })(),
@@ -96,7 +112,7 @@ function enter(narrative: StoryNarrative, chapter: ChapterScript, state: GameSta
     }
 
     const node = getNode(getScene(chapter, current.sceneId), nodeId);
-    current = { ...current, nodeId: node.id, stage: node.stage ?? current.stage };
+    current = withResolvedStage({ ...current, nodeId: node.id }, node.stage, narrative);
 
     switch (node.type) {
       case "dialogue":
@@ -123,11 +139,21 @@ function enter(narrative: StoryNarrative, chapter: ChapterScript, state: GameSta
   throw new Error(`Boucle d'embranchements dans le chapitre ${chapter.chapterId}.`);
 }
 
+function mergeCarryOver(narrative: StoryNarrative, carryOver: Partial<Consequences>): Consequences {
+  const base = initialConsequences(narrative);
+  return {
+    ...base,
+    ...carryOver,
+    variables: { ...base.variables, ...carryOver.variables },
+    events: carryOver.events ?? base.events,
+    knowledge: carryOver.knowledge ?? base.knowledge,
+  };
+}
+
 export function startChapter(narrative: StoryNarrative, chapterId: Id, carryOver: Partial<Consequences> = {}): GameState {
   const chapter = getChapter(narrative, chapterId);
   const state: GameState = {
-    ...initialConsequences(narrative),
-    ...carryOver,
+    ...mergeCarryOver(narrative, carryOver),
     storyId: narrative.storyId,
     chapterId,
     sceneId: chapter.startSceneId,
@@ -144,8 +170,7 @@ export function startAtScene(narrative: StoryNarrative, chapterId: Id, sceneId: 
   const chapter = getChapter(narrative, chapterId);
   getScene(chapter, sceneId);
   const state: GameState = {
-    ...initialConsequences(narrative),
-    ...carryOver,
+    ...mergeCarryOver(narrative, carryOver),
     storyId: narrative.storyId,
     chapterId,
     sceneId,

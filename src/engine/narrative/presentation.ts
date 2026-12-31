@@ -1,10 +1,35 @@
 import type { Id } from "@/domain/common";
+import { firstMatchingVariant } from "@/engine/choices";
 import type { CharacterAppearance } from "@/engine/wardrobe/types";
-import type { AudioCue, Consequences, GameState, MusicMode, PlayerSetup, Scene, SceneOutfit, StoryNarrative } from "./types";
+import type { AudioCue, Consequences, GameState, MusicMode, PlayerSetup, Scene, SceneOutfit, Stage, StageCharacter, StoryNarrative } from "./types";
 
 /** Remplace `{player_name}` sans toucher au reste du texte. */
 export function interpolateText(text: string, playerName: string): string {
   return text.replaceAll("{player_name}", playerName);
+}
+
+/** Première variante applicable, sinon les champs de repli. Les variantes ne sont pas recopiées. */
+export function resolveStageCharacter(character: StageCharacter, state: GameState, narrative: StoryNarrative): StageCharacter {
+  const match = firstMatchingVariant(character.variants, state, narrative);
+  const resolved: StageCharacter = { ...character };
+  delete resolved.variants;
+  if (!match) return resolved;
+  return {
+    ...resolved,
+    ...(match.expression !== undefined ? { expression: match.expression } : {}),
+    ...(match.pose !== undefined ? { pose: match.pose } : {}),
+    ...(match.animation !== undefined ? { animation: match.animation } : {}),
+    ...(match.animationMs !== undefined ? { animationMs: match.animationMs } : {}),
+    ...(match.illustration !== undefined ? { illustration: match.illustration } : {}),
+  };
+}
+
+export function resolveStage(stage: Stage, state: GameState, narrative: StoryNarrative): Stage {
+  const match = firstMatchingVariant(stage.variants, state, narrative);
+  return {
+    background: match?.background ?? stage.background,
+    characters: stage.characters.map((character) => resolveStageCharacter(character, state, narrative)),
+  };
 }
 
 export function playableCharacterId(characters: readonly { id: Id; isPlayable?: boolean }[]): Id | null {

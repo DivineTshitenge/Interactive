@@ -84,19 +84,24 @@ function useRefs() {
 }
 type Refs = ReturnType<typeof useRefs>;
 
-const effectLabels: Record<Effect["type"], string> = {
+type StudioEffectType = Exclude<Effect["type"], "record_event" | "grant_knowledge" | "set_variable">;
+type StudioConditionType = Exclude<Condition["type"], "variable" | "event_occurred" | "knows">;
+
+const effectLabels: Record<StudioEffectType, string> = {
   relationship: "Relation", stat: "Statistique", set_flag: "Variable", unlock_scene: "Débloquer une scène", close_path: "Fermer une voie", trigger_ending: "Déclencher une fin",
 };
-const conditionLabels: Record<Condition["type"], string> = {
+const conditionLabels: Record<StudioConditionType, string> = {
   relationship: "Relation", stat: "Statistique", flag: "Variable", choice_made: "Choix précédent", scene_visited: "Scène visitée", scene_unlocked: "Scène débloquée",
   path_closed: "Voie fermée", any: "Au moins une de…", not: "Inverse de…",
 };
+const effectLabel = (type: Effect["type"]) => (type in effectLabels ? effectLabels[type as StudioEffectType] : type);
+const conditionLabel = (type: Condition["type"]) => (type in conditionLabels ? conditionLabels[type as StudioConditionType] : type);
 const missing: Partial<Record<string, string>> = {
   relationship: "Relation (ajoutez un personnage)", stat: "Statistique (à créer dans Règles)", set_flag: "Variable (à créer dans Règles)", flag: "Variable (à créer dans Règles)",
   close_path: "Voie (nommez-en une sur un choix)", path_closed: "Voie (nommez-en une sur un choix)", trigger_ending: "Fin (à créer dans Règles)", choice_made: "Choix précédent (aucun)",
 };
 
-function makeEffect(type: Effect["type"], r: Refs): Effect | null {
+function makeEffect(type: StudioEffectType, r: Refs): Effect | null {
   const first = (o: Option[]) => o[0]?.value;
   switch (type) {
     case "relationship": return first(r.others) && first(r.relations) ? { type, characterId: first(r.others), stat: first(r.relations), delta: 5 } : null;
@@ -108,7 +113,7 @@ function makeEffect(type: Effect["type"], r: Refs): Effect | null {
   }
 }
 
-function makeCondition(type: Condition["type"], r: Refs): Condition | null {
+function makeCondition(type: StudioConditionType, r: Refs): Condition | null {
   const first = (o: Option[]) => o[0]?.value;
   switch (type) {
     case "relationship": return first(r.others) && first(r.relations) ? { type, characterId: first(r.others), stat: first(r.relations), min: 10 } : null;
@@ -167,7 +172,7 @@ export function EffectsEditor({ effects = [], onChange, title = "Conséquences" 
     <div className="flex flex-col gap-2" role="group" aria-label={title}>
       <p className="text-xs font-semibold text-cream-300">{title}</p>
       {effects.map((e, i) => (
-        <Row key={i} label={effectLabels[e.type]} onRemove={() => onChange(effects.filter((_, n) => n !== i))}>
+        <Row key={i} label={effectLabel(e.type)} onRemove={() => onChange(effects.filter((_, n) => n !== i))}>
           {e.type === "relationship" && (
             <>
               <Cell><Select aria-label="Personnage" value={e.characterId} options={r.characters} onValue={(characterId) => set(i, { ...e, characterId })} /></Cell>
@@ -228,7 +233,7 @@ function ConditionRow({ c, onChange, onRemove }: { c: Condition; onChange: (c: C
     );
   }
   return (
-    <Row label={conditionLabels[c.type]} onRemove={onRemove}>
+    <Row label={conditionLabel(c.type)} onRemove={onRemove}>
       {c.type === "relationship" && (
         <>
           <Cell><Select aria-label="Personnage" value={c.characterId} options={r.characters} onValue={(characterId) => onChange({ ...c, characterId })} /></Cell>
