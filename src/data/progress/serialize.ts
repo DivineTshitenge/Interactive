@@ -9,6 +9,13 @@ const isStringList = (v: unknown) => Array.isArray(v) && v.every(isString);
 const isDictOf = (v: unknown, check: (x: unknown) => boolean) => isDict(v) && Object.values(v).every(check);
 const isNumbers = (v: unknown) => isDictOf(v, (x) => typeof x === "number" && Number.isFinite(x));
 
+const isVariableValue = (x: unknown) =>
+  typeof x === "boolean" || typeof x === "string" || (typeof x === "number" && Number.isFinite(x));
+
+function isKnowledge(v: unknown): boolean {
+  return isDict(v) && isString(v.characterId) && isString(v.factId) && ["witnessed", "told", "present"].includes(v.source as string);
+}
+
 function isConsequences(v: unknown): v is Dict {
   return (
     isDict(v) &&
@@ -21,7 +28,10 @@ function isConsequences(v: unknown): v is Dict {
     Array.isArray(v.history) &&
     v.history.every((h) => isDict(h) && [h.chapterId, h.sceneId, h.nodeId, h.choiceId].every(isString)) &&
     (v.playerName === undefined || isString(v.playerName)) &&
-    (v.outfits === undefined || isDict(v.outfits))
+    (v.outfits === undefined || isDict(v.outfits)) &&
+    (v.variables === undefined || isDictOf(v.variables, isVariableValue)) &&
+    (v.events === undefined || isStringList(v.events)) &&
+    (v.knowledge === undefined || (Array.isArray(v.knowledge) && v.knowledge.every(isKnowledge)))
   );
 }
 

@@ -61,7 +61,8 @@ export function dressCast(
 }
 
 /** L'expression choisie prime sur la pose, puis sur la tenue du dressing. */
-export function resolveCastVisual(member: CastMember, staged: Pick<StageCharacter, "expression" | "pose">): CastVisual {
+export function resolveCastVisual(member: CastMember, staged: Pick<StageCharacter, "expression" | "pose" | "illustration">): CastVisual {
+  if (staged.illustration) return { kind: "image", asset: staged.illustration };
   const variant =
     (staged.expression && member.expressions?.find((v) => v.id === staged.expression)?.asset) ||
     (staged.pose && member.poses?.find((v) => v.id === staged.pose)?.asset);

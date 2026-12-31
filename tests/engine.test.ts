@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { applyEffects, describeConsequences, evaluateCondition, getChoiceAvailability, listChoices } from "@/engine/choices";
-import { advance, choose, extractConsequences, getCurrentNode, getOutcome, startChapter } from "@/engine/narrative/engine";
-import type { ChoiceNode, GameState, StoryNarrative } from "@/engine/narrative/types";
+import { parseSaveRecord } from "@/data/progress/serialize";
+import { SAVE_FORMAT_VERSION } from "@/data/progress/types";
+import { applyEffects, describeConsequences, evaluateCondition, firstMatchingVariant, getChoiceAvailability, listChoices } from "@/engine/choices";
+import { resolveLine } from "@/engine/dialogue";
+import { advance, choose, extractConsequences, getCurrentNode, getOutcome, initialConsequences, startChapter } from "@/engine/narrative/engine";
+import { resolveStage } from "@/engine/narrative/presentation";
+import type { ChoiceNode, DialogueNode, GameState, StoryNarrative } from "@/engine/narrative/types";
 import { validateNarrative } from "@/engine/narrative/validate";
 import { adjustAffinity, DEFAULT_RELATIONSHIP_STATS, getAffinity, getTier } from "@/engine/relationships";
 import { ask, chapter, end, makeNarrative, say, scene } from "./fixtures";
@@ -184,5 +188,136 @@ describe("validation", () => {
     assert.match(errors, /intrus/);
     assert.match(errors, /magie/);
     assert.match(errors, /fin inaccessible/);
+  });
+});
+
+describe("mémoire narrative", () => {
+  const memory = (nodes: Parameters<typeof scene>[1], extra: Partial<StoryNarrative> = {}): StoryNarrative =>
+    single(nodes, {
+      variables: [
+        { id: "heat", label: "Tension", kind: "number", initial: 1, min: 0, max: 5 },
+        { id: "open", label: "Ouvert", kind: "boolean", initial: false },
+        { id: "city", label: "Ville", kind: "text", initial: "kin" },
+      ],
+      events: [{ id: "raid", label: "Descente" }],
+      facts: [{ id: "secret", label: "Le secret" }],
+      ...extra,
+    });
+
+  test("les variables typées, les statistiques et les relations se lisent comme variables", () => {
+    const n = memory([
+      say("d", "e", { effects: [
+        { type: "set_variable", variable: "heat", delta: 2 },
+        { type: "set_variable", variable: "open", value: true },
+        { type: "set_variable", variable: "city", value: "goma" },
+      ] }),
+      end("e"),
+    ]);
+    const state = startChapter(n, "solo-1");
+    assert.equal(state.variables?.heat, 3);
+    assert.equal(evaluateCondition({ type: "variable", variable: "heat", min: 3 }, state, n), true);
+    assert.equal(evaluateCondition({ type: "variable", variable: "open", equals: true }, state, n), true);
+    assert.equal(evaluateCondition({ type: "variable", variable: "city", equals: "goma" }, state, n), true);
+    assert.equal(evaluateCondition({ type: "variable", variable: "courage", min: 2 }, state, n), true);
+    const helped = afterFirstChoice("help");
+    assert.equal(evaluateCondition({ type: "variable", variable: "trust", characterId: "ana", min: 10 }, helped, story), true);
+  });
+
+  test("un événement est noté et une connaissance n'est accordée qu'aux personnages présents", () => {
+    const n = memory([
+      say("d", "e", {
+        stage: { background: "bg/room", characters: [{ characterId: "ana", position: "left" }] },
+        effects: [
+          { type: "record_event", eventId: "raid" },
+          { type: "grant_knowledge", factId: "secret", characterId: "ana", source: "witnessed" },
+          { type: "grant_knowledge", factId: "secret", characterId: "bob", source: "told" },
+        ],
+      }),
+      end("e"),
+    ]);
+    const state = startChapter(n, "solo-1");
+    assert.deepEqual(state.events, ["raid"]);
+    assert.equal(evaluateCondition({ type: "event_occurred", eventId: "raid" }, state, n), true);
+    assert.equal(evaluateCondition({ type: "knows", characterId: "ana", factId: "secret", source: "witnessed" }, state, n), true);
+    assert.equal(evaluateCondition({ type: "knows", characterId: "bob", factId: "secret" }, state, n), false);
+  });
+
+  test("la première variante dont les conditions passent l'emporte, sinon le repli", () => {
+    const n = memory([{
+      id: "d", type: "dialogue", kind: "narration", speakerId: null, text: "repli", next: "e",
+      variants: [
+        { conditions: [{ type: "variable", variable: "open", equals: true }], text: "ouvert" },
+        { conditions: [{ type: "variable", variable: "heat", min: 1 }], text: "tiède" },
+      ],
+    }, end("e")]);
+    const state = startChapter(n, "solo-1");
+    const node = getCurrentNode(n, state) as DialogueNode;
+    assert.equal(resolveLine(node, [], undefined, { state, narrative: n }).text, "tiède");
+    const opened = applyEffects(state, [{ type: "set_variable", variable: "open", value: true }], n);
+    assert.equal(firstMatchingVariant(node.variants, opened, n)?.text, "ouvert");
+    assert.equal(resolveLine(node, []).text, "repli");
+  });
+
+  test("une variante de scène choisit expression, animation et illustration", () => {
+    const n = memory([say("d", "e"), end("e")], {});
+    n.chapters[0].scenes.s.stage = {
+      background: "bg/room",
+      characters: [{
+        characterId: "ana", position: "left", expression: "neutre", animation: "breathe",
+        variants: [{ conditions: [{ type: "variable", variable: "heat", min: 1 }], expression: "colere", animation: "angry", illustration: "art/ana-colere" }],
+      }],
+      variants: [{ conditions: [{ type: "variable", variable: "heat", min: 1 }], background: "bg/fire" }],
+    };
+    const state = startChapter(n, "solo-1");
+    const resolved = resolveStage(n.chapters[0].scenes.s.stage!, state, n);
+    assert.equal(resolved.background, "bg/fire");
+    assert.equal(resolved.characters[0].expression, "colere");
+    assert.equal(resolved.characters[0].animation, "angry");
+    assert.equal(resolved.characters[0].illustration, "art/ana-colere");
+    assert.equal(state.stage?.background, "bg/fire");
+  });
+
+  test("un choix important reste facultatif et les sauvegardes v1 restent lisibles", () => {
+    const n = single([ask("c", [{ id: "x", label: "x", next: "e", important: true }]), end("e")], { endings: [] });
+    assert.deepEqual(validateNarrative(n, ["ana"]), []);
+    const fresh = startChapter(story, "alpha-1");
+    const v1 = structuredClone(fresh);
+    delete v1.variables;
+    delete v1.events;
+    delete v1.knowledge;
+    const record = parseSaveRecord({
+      formatVersion: SAVE_FORMAT_VERSION,
+      playerId: "p1",
+      storyId: v1.storyId,
+      revision: 1,
+      savedAt: "2026-12-31T10:00:00.000Z",
+      progress: {
+        storyId: v1.storyId,
+        currentChapterId: v1.chapterId,
+        currentSceneId: v1.sceneId,
+        completedChapterIds: [],
+        checkpoint: v1,
+        chapterEntries: { [v1.chapterId]: extractConsequences(v1) },
+        endingsReached: [],
+        updatedAt: "2026-12-31T10:00:00.000Z",
+      },
+    });
+    assert.ok(record);
+    const resumed = startChapter(story, "alpha-2", extractConsequences(record!.progress.checkpoint!));
+    assert.equal(resumed.stats.courage, 2);
+    assert.deepEqual(resumed.events, []);
+    assert.deepEqual(initialConsequences(story).variables, {});
+  });
+
+  test("une variable, un événement ou un fait inconnus sont signalés", () => {
+    const n = memory([say("d", "e", { effects: [
+      { type: "set_variable", variable: "ghost", value: 1 },
+      { type: "record_event", eventId: "missing" },
+      { type: "grant_knowledge", factId: "nope", characterId: "ana", source: "present" },
+    ] }), end("e")]);
+    const errors = validateNarrative(n, ["ana"]).join("\n");
+    assert.match(errors, /ghost/);
+    assert.match(errors, /missing/);
+    assert.match(errors, /nope/);
   });
 });

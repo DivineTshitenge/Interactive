@@ -52,10 +52,19 @@ export function flattenConditions(conditions: readonly Condition[]): Condition[]
   return conditions.flatMap((c) => (c.type === "any" ? [c, ...flattenConditions(c.conditions)] : c.type === "not" ? [c, ...flattenConditions([c.condition])] : [c]));
 }
 
+function stageConditions(stage?: Stage): Condition[] {
+  if (!stage) return [];
+  return [
+    ...(stage.variants ?? []).flatMap((v) => v.conditions),
+    ...stage.characters.flatMap((c) => (c.variants ?? []).flatMap((v) => v.conditions)),
+  ];
+}
+
 export function conditionsOf(node: StoryNode): Condition[] {
-  if (node.type === "choice") return flattenConditions(node.choices.flatMap((c) => c.conditions ?? []));
-  if (node.type === "branch") return flattenConditions(node.branches.flatMap((b) => b.conditions));
-  return [];
+  const extra = [...stageConditions(node.stage), ...(node.type === "dialogue" ? (node.variants ?? []).flatMap((v) => v.conditions) : [])];
+  if (node.type === "choice") return flattenConditions([...node.choices.flatMap((c) => c.conditions ?? []), ...extra]);
+  if (node.type === "branch") return flattenConditions([...node.branches.flatMap((b) => b.conditions), ...extra]);
+  return flattenConditions(extra);
 }
 
 export function mapTargets(node: StoryNode, fn: (t: Target) => Target): StoryNode {
@@ -73,7 +82,7 @@ export function mapTargets(node: StoryNode, fn: (t: Target) => Target): StoryNod
 
 const allScenes = (scripts: readonly ChapterScript[]) => scripts.flatMap((s) => Object.values(s.scenes));
 const sceneEffects = (scene: Scene) => [...(scene.effects ?? []), ...Object.values(scene.nodes).flatMap(effectsOf)];
-const sceneConditions = (scene: Scene) => Object.values(scene.nodes).flatMap(conditionsOf);
+const sceneConditions = (scene: Scene) => [...stageConditions(scene.stage), ...Object.values(scene.nodes).flatMap(conditionsOf)];
 
 export function collectFlags(scripts: readonly ChapterScript[]): string[] {
   const found = new Set<string>();
@@ -117,7 +126,7 @@ function sceneUses(scene: Scene, ref: Reference): boolean {
   if (kind === "ending" && nodes.some((n) => (n.type === "end" && n.endingId === id) || targetsOf(n).some((t) => typeof t === "object" && "endingId" in t && t.endingId === id))) return true;
   if (kind === "scene" && (scene.fallbackSceneId === id || nodes.some((n) => targetsOf(n).some((t) => typeof t === "object" && "sceneId" in t && t.sceneId === id)))) return true;
   for (const r of [...sceneEffects(scene), ...sceneConditions(scene)]) {
-    if (kind === "character" && r.type === "relationship" && r.characterId === id) return true;
+    if (kind === "character" && (r.type === "relationship" || r.type === "grant_knowledge" || r.type === "knows") && r.characterId === id) return true;
     if (kind === "relation" && r.type === "relationship" && r.stat === id) return true;
     if (kind === "stat" && r.type === "stat" && r.stat === id) return true;
     if (kind === "flag" && (r.type === "flag" || r.type === "set_flag") && r.flag === id) return true;

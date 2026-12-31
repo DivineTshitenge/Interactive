@@ -1,4 +1,5 @@
 import type { Id } from "@/domain/common";
+import { findVariable } from "@/engine/memory";
 import { resolveRelationshipStat } from "@/engine/relationships";
 import { findStat, type StatDefinition } from "@/engine/stats";
 import type { ChapterScript, Condition, Effect, Scene, Stage, StoryNarrative, StoryNode, Target } from "./types";
@@ -30,6 +31,22 @@ function effectsOf(node: StoryNode): Effect[] {
   }
 }
 
+function stageConditions(stage?: Stage): Condition[] {
+  if (!stage) return [];
+  return [
+    ...(stage.variants ?? []).flatMap((v) => v.conditions),
+    ...stage.characters.flatMap((c) => (c.variants ?? []).flatMap((v) => v.conditions)),
+  ];
+}
+
+function nodeConditions(node: StoryNode): Condition[] {
+  const staged = stageConditions(node.stage);
+  const variants = node.type === "dialogue" ? (node.variants ?? []).flatMap((v) => v.conditions) : [];
+  if (node.type === "choice") return [...staged, ...variants, ...node.choices.flatMap((c) => c.conditions ?? [])];
+  if (node.type === "branch") return [...staged, ...variants, ...node.branches.flatMap((b) => b.conditions)];
+  return [...staged, ...variants];
+}
+
 /**
  * Liste les incohérences d'un scénario : liens cassés, références inconnues,
  * impasses. `characterIds` restreint les personnages à ceux de l'histoire.
@@ -53,6 +70,23 @@ export function validateNarrative(narrative: StoryNarrative, characterIds?: read
   };
   checkStats("stats", narrative.stats);
   checkStats("relationshipStats", narrative.relationshipStats);
+
+  const variableIds = unique("variables", (narrative.variables ?? []).map((v) => v.id));
+  for (const variable of narrative.variables ?? []) {
+    if (findStat(narrative.stats, variable.id)) fail("variables", `« ${variable.id} » entre en collision avec une statistique`);
+    if (variable.kind === "number") {
+      if (typeof variable.initial !== "number" || !Number.isFinite(variable.initial)) fail("variables", `valeur initiale invalide pour « ${variable.id} »`);
+      if (variable.min !== undefined && variable.max !== undefined && !(variable.min < variable.max)) fail("variables", `bornes invalides pour « ${variable.id} »`);
+      if (typeof variable.initial === "number" && variable.min !== undefined && variable.initial < variable.min) fail("variables", `valeur initiale hors bornes pour « ${variable.id} »`);
+      if (typeof variable.initial === "number" && variable.max !== undefined && variable.initial > variable.max) fail("variables", `valeur initiale hors bornes pour « ${variable.id} »`);
+    } else if (variable.min !== undefined || variable.max !== undefined) {
+      fail("variables", `bornes réservées aux nombres pour « ${variable.id} »`);
+    }
+    if (variable.kind === "boolean" && typeof variable.initial !== "boolean") fail("variables", `valeur initiale invalide pour « ${variable.id} »`);
+    if (variable.kind === "text" && typeof variable.initial !== "string") fail("variables", `valeur initiale invalide pour « ${variable.id} »`);
+  }
+  const eventIds = unique("events", (narrative.events ?? []).map((e) => e.id));
+  const factIds = unique("facts", (narrative.facts ?? []).map((f) => f.id));
 
   const endingIds = unique("endings", narrative.endings.map((e) => e.id));
   unique("chapters", narrative.chapters.map((c) => c.chapterId));
@@ -108,6 +142,17 @@ export function validateNarrative(narrative: StoryNarrative, characterIds?: read
         if (!found) fail(where, `choix inconnu « ${c.nodeId}/${c.choiceId} »`);
         return;
       }
+      case "variable":
+        if (c.characterId) return checkRelation(where, c.characterId, c.variable);
+        if (!variableIds.has(c.variable) && !findStat(narrative.stats, c.variable)) fail(where, `variable inconnue « ${c.variable} »`);
+        return;
+      case "event_occurred":
+        if (!eventIds.has(c.eventId)) fail(where, `événement inconnu « ${c.eventId} »`);
+        return;
+      case "knows":
+        checkCharacter(where, c.characterId);
+        if (!factIds.has(c.factId)) fail(where, `fait inconnu « ${c.factId} »`);
+        return;
       case "any":
         return c.conditions.forEach((sub) => checkCondition(where, chapter, sub));
       case "not":
@@ -131,6 +176,24 @@ export function validateNarrative(narrative: StoryNarrative, characterIds?: read
         return;
       case "trigger_ending":
         return checkEnding(where, e.endingId);
+      case "set_variable":
+        if (!variableIds.has(e.variable)) fail(where, `variable inconnue « ${e.variable} »`);
+        else {
+          const definition = findVariable(narrative.variables, e.variable)!;
+          if (e.delta !== undefined && definition.kind !== "number") fail(where, `variation réservée aux nombres pour « ${e.variable} »`);
+          if (e.value === undefined && e.delta === undefined) fail(where, `effet sans valeur pour « ${e.variable} »`);
+          if (e.value !== undefined && definition.kind === "number" && typeof e.value !== "number") fail(where, `valeur incompatible pour « ${e.variable} »`);
+          if (e.value !== undefined && definition.kind === "boolean" && typeof e.value !== "boolean") fail(where, `valeur incompatible pour « ${e.variable} »`);
+          if (e.value !== undefined && definition.kind === "text" && typeof e.value !== "string") fail(where, `valeur incompatible pour « ${e.variable} »`);
+        }
+        return;
+      case "record_event":
+        if (!eventIds.has(e.eventId)) fail(where, `événement inconnu « ${e.eventId} »`);
+        return;
+      case "grant_knowledge":
+        checkCharacter(where, e.characterId);
+        if (!factIds.has(e.factId)) fail(where, `fait inconnu « ${e.factId} »`);
+        return;
     }
   };
 
@@ -164,20 +227,21 @@ export function validateNarrative(narrative: StoryNarrative, characterIds?: read
       if (scene.fallbackSceneId && !has(chapter.scenes, scene.fallbackSceneId)) fail(at, `repli introuvable « ${scene.fallbackSceneId} »`);
       checkStage(at, scene.stage);
       scene.effects?.forEach((e) => checkEffect(at, e));
+      stageConditions(scene.stage).forEach((c) => checkCondition(at, chapter, c));
 
       for (const [nodeKey, node] of Object.entries(scene.nodes)) {
         const where = `${at}/${nodeKey}`;
         if (nodeKey !== node.id) fail(where, `clé différente de l'identifiant « ${node.id} »`);
         checkStage(where, node.stage);
         effectsOf(node).forEach((e) => checkEffect(where, e));
+        nodeConditions(node).forEach((c) => checkCondition(where, chapter, c));
 
         if (node.type === "dialogue" && node.speakerId) checkCharacter(where, node.speakerId);
+        if (node.type === "dialogue") node.variants?.forEach((v) => { if (v.speakerId) checkCharacter(where, v.speakerId); });
         if (node.type === "end" && node.endingId) checkEnding(where, node.endingId);
-        if (node.type === "branch") node.branches.forEach((b) => b.conditions.forEach((c) => checkCondition(where, chapter, c)));
         if (node.type === "choice") {
           unique(where, node.choices.map((c) => c.id));
           node.choices.forEach((c) => {
-            c.conditions?.forEach((cond) => checkCondition(where, chapter, cond));
             checkTarget(where, chapter, scene, c.next, true);
           });
           if (node.fallback !== undefined) checkTarget(where, chapter, scene, node.fallback, false);

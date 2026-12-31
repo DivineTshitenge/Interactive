@@ -1,4 +1,5 @@
 import type { Id } from "@/domain/common";
+import { hasEvent, isOnStage, knowsFact, readVariable, updateStoryVariable, withEvent, withKnowledge } from "@/engine/memory";
 import { addUnique, isPathClosed, isSceneAccessible, targetSceneId } from "@/engine/narrative/scenes";
 import type { Choice, ChoiceNode, Condition, Effect, GameState, StoryNarrative } from "@/engine/narrative/types";
 import { adjustAffinity, getAffinity } from "@/engine/relationships";
@@ -25,6 +26,20 @@ export function evaluateCondition(condition: Condition, state: GameState, narrat
       const made = state.history.some((h) => h.chapterId === chapterId && h.nodeId === condition.nodeId && h.choiceId === condition.choiceId);
       return made === (condition.equals ?? true);
     }
+    case "variable": {
+      const value = readVariable(state, narrative, condition.variable, condition.characterId);
+      if (value === undefined) return false;
+      if (typeof value === "number") {
+        if (typeof condition.equals === "number" && value !== condition.equals) return false;
+        return inRange(value, condition.min, condition.max);
+      }
+      if (typeof value === "boolean") return value === (typeof condition.equals === "boolean" ? condition.equals : true);
+      return typeof condition.equals === "string" ? value === condition.equals : true;
+    }
+    case "event_occurred":
+      return hasEvent(state, condition.eventId) === (condition.equals ?? true);
+    case "knows":
+      return knowsFact(state, condition.characterId, condition.factId, condition.source) === (condition.equals ?? true);
     case "any":
       return condition.conditions.some((c) => evaluateCondition(c, state, narrative));
     case "not":
@@ -56,8 +71,31 @@ export function applyEffects(state: GameState, effects: readonly Effect[] | unde
         return { ...current, closedPaths: addUnique(current.closedPaths, effect.pathId) };
       case "trigger_ending":
         return { ...current, nodeId: null, status: "story_end", endingId: effect.endingId };
+      case "set_variable":
+        return { ...current, variables: updateStoryVariable(current.variables, narrative.variables, effect.variable, effect) };
+      case "record_event":
+        return { ...current, events: withEvent(current.events, effect.eventId) };
+      case "grant_knowledge":
+        if (!isOnStage(current, effect.characterId)) return current;
+        return {
+          ...current,
+          knowledge: withKnowledge(current.knowledge, {
+            characterId: effect.characterId,
+            factId: effect.factId,
+            source: effect.source,
+          }),
+        };
     }
   }, state);
+}
+
+/** Première variante dont toutes les conditions passent. */
+export function firstMatchingVariant<T extends { conditions: Condition[] }>(
+  variants: readonly T[] | undefined,
+  state: GameState,
+  narrative: StoryNarrative,
+): T | undefined {
+  return variants?.find((variant) => meetsConditions(variant.conditions, state, narrative));
 }
 
 export type ChoiceAvailability = "available" | "locked" | "closed" | "requires_payment";
