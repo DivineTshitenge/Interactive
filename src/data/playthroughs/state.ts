@@ -57,9 +57,32 @@ export function withMemory(playthrough: Omit<StoryPlaythrough, "variables" | "ev
   };
 }
 
+/**
+ * Conserve la présentation (nom, tenues) absente des tables de partie :
+ * le miroir `story_progress` et l'état en mémoire la portent déjà.
+ */
+export function keepPresentation(state: GameState, previous?: GameState | null): GameState {
+  if (!previous) return state;
+  const playerName = state.playerName ?? previous.playerName;
+  const outfits = state.outfits ?? previous.outfits;
+  const lookChosenFor = state.lookChosenFor ?? previous.lookChosenFor;
+  if (playerName === state.playerName && outfits === state.outfits && lookChosenFor === state.lookChosenFor) return state;
+  return {
+    ...state,
+    ...(playerName ? { playerName } : {}),
+    ...(outfits ? { outfits } : {}),
+    ...(lookChosenFor ? { lookChosenFor } : {}),
+  };
+}
+
+export function hydratePlaythrough(playthrough: StoryPlaythrough, previous?: GameState | null): StoryPlaythrough {
+  const state = keepPresentation(playthrough.state, previous);
+  return state === playthrough.state ? playthrough : { ...playthrough, state };
+}
+
 /** Progression bibliothèque : la partie active, les fins restent au joueur et à l'histoire. */
-export function playthroughToProgress(playthrough: StoryPlaythrough, endingsReached: Id[] = []): StoryProgress {
-  const state = playthrough.state;
+export function playthroughToProgress(playthrough: StoryPlaythrough, endingsReached: Id[] = [], previous?: GameState | null): StoryProgress {
+  const state = keepPresentation(playthrough.state, previous);
   return {
     storyId: playthrough.storyId,
     currentChapterId: state.chapterId,

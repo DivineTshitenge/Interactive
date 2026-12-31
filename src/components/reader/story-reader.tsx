@@ -8,6 +8,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { endingKindLabels } from "@/config/labels";
+import {
+  getPlaythroughRepository,
+  hydratePlaythrough,
+  playthroughToProgress,
+  type PlaythroughResult,
+  type StoryPlaythrough,
+} from "@/data/playthroughs";
 import type { ProgressStore } from "@/data/progress/store";
 import type { SaveResult } from "@/data/progress/types";
 import type { AssetKey, Id } from "@/domain/common";
@@ -54,6 +61,8 @@ interface SessionProps {
   initial: StoryProgress;
   initialRevision: number;
   onReload: () => void;
+  /** Partie courante. Absente : reprise d'une sauvegarde antérieure aux parties, ou aperçu. */
+  initialPlaythrough?: StoryPlaythrough | null;
   /** Aperçu du Studio : la progression reste dans ce cache éphémère. */
   previewStore?: ProgressStore;
   onPreviewSettings?: () => void;
@@ -67,15 +76,18 @@ interface Feedback {
 const now = () => new Date().toISOString();
 const signed = (n: number) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
 
-export function StoryReader({ narrative, chapters, cast, storyTitle, fallbackBackground, exitHref, isPreview, catalog, playerId, initial, initialRevision, onReload, previewStore, onPreviewSettings }: StoryReaderProps & SessionProps) {
+export function StoryReader({ narrative, chapters, cast, storyTitle, fallbackBackground, exitHref, isPreview, catalog, playerId, initial, initialRevision, onReload, initialPlaythrough = null, previewStore, onPreviewSettings }: StoryReaderProps & SessionProps) {
   const [store] = useState(() => previewStore ?? getProgressStore(playerId));
   const { sync } = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   const [progress, setProgress] = useState(initial);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [journalOpen, setJournalOpen] = useState(false);
   const [saveIssue, setSaveIssue] = useState<"unavailable" | "conflict" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [hasPlaythrough, setHasPlaythrough] = useState(() => !!initialPlaythrough && !previewStore);
   // Référence synchrone : deux clics rapprochés ne rejouent pas la même étape.
   const latest = useRef(initial);
+  const live = useRef(previewStore ? null : initialPlaythrough);
   // Révision sur laquelle repose cette partie, indépendante des rafraîchissements du cache.
   const revision = useRef(initialRevision);
   const writes = useRef<Promise<unknown>>(Promise.resolve());
@@ -137,32 +149,120 @@ export function StoryReader({ narrative, chapters, cast, storyTitle, fallbackBac
     }
   }
 
+  function showFeedback(before: StoryProgress, after: StoryProgress, withFeedback: boolean) {
+    const items = withFeedback && before.checkpoint && after.checkpoint ? describeConsequences(before.checkpoint, after.checkpoint, narrative).map(describe) : [];
+    setFeedback((f) => (items.length ? { key: (f?.key ?? 0) + 1, items } : null));
+  }
+
+  function enqueue(task: () => Promise<void>) {
+    writes.current = writes.current
+      .then(async () => {
+        if (blocked.current) return;
+        await task();
+      })
+      .catch(() => undefined);
+  }
+
+  async function saveProgress(after: StoryProgress) {
+    const result: SaveResult = await store.save(after, revision.current);
+    if (result.ok) {
+      revision.current = result.record.revision;
+      setSaveIssue(null);
+    } else {
+      if (result.reason === "conflict") blocked.current = true;
+      setSaveIssue(result.reason);
+    }
+  }
+
+  async function syncLibrary(after: StoryProgress) {
+    if (store.scope === "device") {
+      await saveProgress(after);
+      return;
+    }
+    setSaveIssue(null);
+    void store.refreshShared();
+  }
+
+  function applyLive(playthrough: StoryPlaythrough, withFeedback: boolean) {
+    const before = latest.current;
+    const hydrated = hydratePlaythrough(playthrough, before.checkpoint);
+    live.current = hydrated;
+    setHasPlaythrough(true);
+    const after = playthroughToProgress(hydrated, before.endingsReached, before.checkpoint);
+    latest.current = after;
+    setProgress(after);
+    showFeedback(before, after, withFeedback);
+    return after;
+  }
+
+  function rejectLive(result: Extract<PlaythroughResult, { ok: false }>) {
+    if (result.reason === "archived") {
+      blocked.current = true;
+      setSaveIssue("conflict");
+    } else if (result.reason === "unavailable") {
+      setSaveIssue("unavailable");
+    }
+  }
+
+  function runLive(action: (playthroughId: Id) => Promise<PlaythroughResult>, withFeedback = true) {
+    enqueue(async () => {
+      const current = live.current;
+      if (!current) return;
+      setBusy(true);
+      try {
+        const result = await action(current.id);
+        if (!result.ok) {
+          rejectLive(result);
+          return;
+        }
+        await syncLibrary(applyLive(result.playthrough, withFeedback));
+      } catch {
+        setSaveIssue("unavailable");
+      } finally {
+        setBusy(false);
+      }
+    });
+  }
+
   function commit(update: (p: StoryProgress) => StoryProgress, withFeedback = true) {
     const before = latest.current;
     const after = update(before);
     if (after === before) return;
     latest.current = after;
     setProgress(after);
-
-    const items = withFeedback && before.checkpoint && after.checkpoint ? describeConsequences(before.checkpoint, after.checkpoint, narrative).map(describe) : [];
-    setFeedback((f) => (items.length ? { key: (f?.key ?? 0) + 1, items } : null));
-
-    writes.current = writes.current.then(async () => {
-      if (blocked.current) return;
-      const result: SaveResult = await store.save(after, revision.current);
-      if (result.ok) {
-        revision.current = result.record.revision;
-        setSaveIssue(null);
-      } else {
-        if (result.reason === "conflict") blocked.current = true;
-        setSaveIssue(result.reason);
-      }
+    showFeedback(before, after, withFeedback);
+    enqueue(async () => {
+      await saveProgress(after);
     });
   }
 
   const restart = () => {
     setJournalOpen(false);
-    commit((p) => startStory(narrative, now(), p), false);
+    if (previewStore) {
+      commit((p) => startStory(narrative, now(), p), false);
+      return;
+    }
+    enqueue(async () => {
+      setBusy(true);
+      try {
+        const playthroughs = getPlaythroughRepository(playerId);
+        const playerName = latest.current.checkpoint?.playerName;
+        const result = await playthroughs.create(playerId, narrative.storyId, playerName ? { playerName } : undefined);
+        if (!result.ok) {
+          rejectLive(result);
+          return;
+        }
+        await syncLibrary(applyLive(result.playthrough, false));
+      } catch {
+        setSaveIssue("unavailable");
+      } finally {
+        setBusy(false);
+      }
+    });
+  };
+
+  const runPlaythrough = (action: (playthroughId: Id) => Promise<PlaythroughResult>, withFeedback = true) => {
+    if (!previewStore && live.current) runLive(action, withFeedback);
   };
 
   return (
@@ -237,13 +337,29 @@ export function StoryReader({ narrative, chapters, cast, storyTitle, fallbackBac
 
       <div className="pb-safe absolute inset-x-0 bottom-0 z-20">
         <div className="mx-auto w-full max-w-2xl p-4 md:pb-10">
-          {line && !choosingLook && <DialogueBox key={`${state.sceneId}/${node!.id}`} line={line} onAdvance={() => commit((p) => advanceProgress(narrative, p, now()))} />}
+          {line && !choosingLook && (
+            <DialogueBox
+              key={`${state.sceneId}/${node!.id}`}
+              line={line}
+              busy={busy}
+              onAdvance={() =>
+                live.current && !previewStore
+                  ? runPlaythrough((id) => getPlaythroughRepository(playerId).advance(playerId, id))
+                  : commit((p) => advanceProgress(narrative, p, now()))
+              }
+            />
+          )}
           {state.status === "playing" && node?.type === "choice" && !choosingLook && (
             <ChoiceList
               key={`${state.sceneId}/${node.id}`}
               prompt={interpolateText(node.prompt, playerName)}
               choices={listChoices(node, state, narrative).map((entry) => ({ ...entry, choice: { ...entry.choice, label: interpolateText(entry.choice.label, playerName) } }))}
-              onChoose={(id) => commit((p) => chooseInProgress(narrative, p, id, now()))}
+              busy={busy}
+              onChoose={(id) =>
+                live.current && !previewStore
+                  ? runPlaythrough((ptId) => getPlaythroughRepository(playerId).applyChoice(playerId, ptId, id))
+                  : commit((p) => chooseInProgress(narrative, p, id, now()))
+              }
             />
           )}
           {outcome && (
@@ -260,15 +376,29 @@ export function StoryReader({ narrative, chapters, cast, storyTitle, fallbackBac
               )}
               <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
                 {nextChapterId && (
-                  <Button onClick={() => commit((p) => continueToNextChapter(narrative, p, now()), false)}>
+                  <Button
+                    disabled={busy}
+                    onClick={() =>
+                      live.current && !previewStore
+                        ? runPlaythrough((id) => getPlaythroughRepository(playerId).continueChapter(playerId, id), false)
+                        : commit((p) => continueToNextChapter(narrative, p, now()), false)
+                    }
+                  >
                     {nextChapter ? `Chapitre ${nextChapter.number}` : "Chapitre suivant"} <Icon name="arrowRight" className="size-4" />
                   </Button>
                 )}
-                <Button variant={nextChapterId ? "secondary" : "primary"} onClick={() => commit((p) => replayChapter(narrative, p, state.chapterId, now()), false)}>
-                  <Icon name="refresh" className="size-4" /> {isFirstChapter ? "Rejouer" : "Rejouer le chapitre"}
-                </Button>
+                {!hasPlaythrough && (
+                  <Button variant={nextChapterId ? "secondary" : "primary"} disabled={busy} onClick={() => commit((p) => replayChapter(narrative, p, state.chapterId, now()), false)}>
+                    <Icon name="refresh" className="size-4" /> {isFirstChapter ? "Rejouer" : "Rejouer le chapitre"}
+                  </Button>
+                )}
+                {hasPlaythrough && isFirstChapter && (
+                  <Button variant={nextChapterId ? "secondary" : "primary"} disabled={busy} onClick={restart}>
+                    <Icon name="refresh" className="size-4" /> Rejouer
+                  </Button>
+                )}
                 {!isFirstChapter && !nextChapterId && (
-                  <Button variant="secondary" onClick={restart}>Recommencer l&apos;histoire</Button>
+                  <Button variant="secondary" disabled={busy} onClick={restart}>Recommencer l&apos;histoire</Button>
                 )}
                 <ButtonLink href={exitHref} variant="secondary">{previewStore ? "Retour à l'éditeur" : "Retour à l'histoire"}</ButtonLink>
               </div>

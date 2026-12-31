@@ -4,11 +4,12 @@ import { Icon } from "@/components/ui/icon";
 import type { DialogueLine } from "@/engine/dialogue";
 import { cn } from "@/lib/cn";
 
-export function DialogueBox({ line, onAdvance }: { line: DialogueLine; onAdvance: () => void }) {
+export function DialogueBox({ line, onAdvance, busy = false }: { line: DialogueLine; onAdvance: () => void; busy?: boolean }) {
   return (
     <button
       type="button"
       onClick={onAdvance}
+      disabled={busy}
       data-slot="dialogue"
       className="animate-rise-in relative block w-full rounded-3xl border border-white/10 bg-ink-950/85 p-6 pt-8 text-left shadow-2xl backdrop-blur-xl md:p-8"
     >
