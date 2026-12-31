@@ -27,7 +27,16 @@ export function startPreview(narrative: StoryNarrative, now: IsoDate, chapterId?
   if (sceneId) {
     const target = narrative.chapters[index].chapterId;
     const base = initialConsequences(narrative);
-    const entry: Consequences = { ...base, ...carryOver, flags: { ...base.flags, ...carryOver.flags }, stats: { ...base.stats, ...carryOver.stats }, relationships: { ...base.relationships, ...carryOver.relationships } };
+    const entry: Consequences = {
+      ...base,
+      ...carryOver,
+      flags: { ...base.flags, ...carryOver.flags },
+      stats: { ...base.stats, ...carryOver.stats },
+      relationships: { ...base.relationships, ...carryOver.relationships },
+      variables: { ...base.variables, ...carryOver.variables },
+      events: carryOver.events ?? base.events,
+      knowledge: carryOver.knowledge ?? base.knowledge,
+    };
     const state = startAtScene(narrative, target, sceneId, nodeId ?? undefined, entry);
     return recordState({ ...createProgress(narrative.storyId, now), chapterEntries: { [target]: entry } }, state, now);
   }
@@ -40,6 +49,9 @@ export function startPreview(narrative: StoryNarrative, now: IsoDate, chapterId?
     flags: { ...base.flags, ...carryOver.flags },
     stats: { ...base.stats, ...carryOver.stats },
     relationships: { ...base.relationships, ...carryOver.relationships },
+    variables: { ...base.variables, ...carryOver.variables },
+    events: carryOver.events ?? base.events,
+    knowledge: carryOver.knowledge ?? base.knowledge,
   };
   return replayChapter(
     narrative,

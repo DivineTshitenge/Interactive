@@ -2,6 +2,7 @@ import type { Id } from "@/domain/common";
 import { startChapter } from "@/engine/narrative/engine";
 import type { ChapterScript, StoryNarrative } from "@/engine/narrative/types";
 import { validateNarrative } from "@/engine/narrative/validate";
+import { buildSceneGraph } from "./graph";
 import { toNarrative, type StudioChapter, type StudioStory } from "./model";
 import { reachedEndings, unreachableNodes } from "./script";
 
@@ -35,6 +36,7 @@ function contentIssues(doc: StudioStory, narrative: StoryNarrative): Issue[] {
     const chapterId = script.chapterId;
     const index = doc.chapters.findIndex((c) => c.id === chapterId);
     const lost = unreachableNodes(script);
+    const graphIssues = buildSceneGraph(script).issues;
     for (const scene of Object.values(script.scenes)) {
       const at = { chapterId, sceneId: scene.id };
       const where = `Chapitre ${index + 1} › ${scene.title || "Scène sans titre"}`;
@@ -44,10 +46,16 @@ function contentIssues(doc: StudioStory, narrative: StoryNarrative): Issue[] {
       const missing = nodes.filter((n) => lost.has(`${scene.id}/${n.id}`));
       if (missing.length === nodes.length) add("warning", "aucun chemin ne mène à cette scène.");
       else if (missing.length) add("warning", `${missing.length} bloc(s) inaccessible(s).`, missing[0].id);
+      for (const issue of graphIssues) {
+        if (issue.sceneId !== scene.id) continue;
+        if (issue.kind === "unreachable" || issue.kind === "choice-no-next") continue;
+        add("warning", issue.message.charAt(0).toLowerCase() + issue.message.slice(1), issue.nodeId);
+      }
       for (const node of nodes) {
         if (node.type === "dialogue") {
           if (!node.text.trim()) add("error", "un dialogue est vide.", node.id);
           if (node.kind !== "narration" && !node.speakerId) add("error", "choisissez le personnage qui parle.", node.id);
+          if (node.variants?.some((v) => !v.text.trim())) add("error", "une variante de dialogue est vide.", node.id);
         }
         if (node.type === "choice") {
           if (!node.prompt.trim()) add("error", "un choix n'a pas de question.", node.id);
@@ -97,6 +105,9 @@ export function checkPublication(doc: StudioStory): Issue[] {
   }
   for (const e of doc.rules.endings) if (!e.title.trim()) error("Chaque fin doit avoir un titre.");
   for (const s of [...doc.rules.stats, ...doc.rules.relationshipStats]) if (!s.label.trim()) error("Chaque statistique doit avoir un nom.");
+  for (const v of doc.rules.variables) if (!v.label.trim()) error("Chaque variable d'histoire doit avoir un nom.");
+  for (const e of doc.rules.events) if (!e.label.trim()) error("Chaque événement doit avoir un nom.");
+  for (const f of doc.rules.facts) if (!f.label.trim()) error("Chaque fait doit avoir un nom.");
   if (narrative.chapters.length) issues.push(...narrativeIssues(doc, narrative));
   return issues;
 }

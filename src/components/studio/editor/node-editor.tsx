@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/icon";
-import type { BranchNode, Choice, ChoiceNode, DialogueKind, DialogueNode, EndNode, Stage, StoryNode } from "@/engine/narrative/types";
+import type { BranchNode, Choice, ChoiceNode, DialogueKind, DialogueNode, DialogueVariant, EndNode, Stage, StoryNode } from "@/engine/narrative/types";
 import { cn } from "@/lib/cn";
 import { randomId } from "@/studio/model";
 import { createChoice, exitOf, move, type NodeType } from "@/studio/script";
@@ -53,9 +53,45 @@ function DialogueFields({ node, set }: { node: DialogueNode; set: (n: StoryNode)
           </div>
         )}
       </div>
-      <textarea aria-label="Texte" rows={2} maxLength={2000} placeholder={node.kind === "narration" ? "Décrivez la scène…" : "Que dit le personnage ?"} className={cn(inputClass, "field-sizing-content min-h-16 py-2 leading-relaxed")} value={node.text} onChange={(e) => set({ ...node, text: e.target.value })} />
+      <textarea aria-label="Texte de repli" rows={2} maxLength={2000} placeholder={node.kind === "narration" ? "Décrivez la scène…" : "Que dit le personnage ?"} className={cn(inputClass, "field-sizing-content min-h-16 py-2 leading-relaxed")} value={node.text} onChange={(e) => set({ ...node, text: e.target.value })} />
       <Next><TargetSelect label="Suite du dialogue" selfId={node.id} value={node.next} onChange={(next) => next && set({ ...node, next })} /></Next>
+      <DialogueVariants node={node} set={set} />
     </>
+  );
+}
+
+function DialogueVariants({ node, set }: { node: DialogueNode; set: (n: StoryNode) => void }) {
+  const { doc } = useScope();
+  const variants = node.variants ?? [];
+  const setVariant = (i: number, variant: DialogueVariant) => set(withOptional(node, { variants: variants.map((v, n) => (n === i ? variant : v)) }));
+  return (
+    <Fold label="Variantes de dialogue" count={variants.length}>
+      <p className="text-xs text-cream-400">La première variante dont les conditions passent est jouée. Sinon, le texte de repli ci-dessus.</p>
+      {variants.map((variant, i) => (
+        <div key={i} className="flex flex-col gap-2 rounded-xl border border-plum-400/30 bg-ink-800/50 p-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-plum-400">Variante {i + 1}</span>
+            <IconBtn icon="trash" danger label={`Supprimer la variante ${i + 1}`} onClick={() => set(withOptional(node, { variants: variants.filter((_, n) => n !== i) }))} />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <div className="w-36">
+              <Select aria-label="Type de la variante" value={variant.kind ?? ""} options={[{ value: "", label: "Comme le repli" }, ...optionsOf(kindLabels)]}
+                onValue={(k) => setVariant(i, withOptional(variant, { kind: (k || undefined) as DialogueKind | undefined }))} />
+            </div>
+            {(variant.kind ?? node.kind) !== "narration" && (
+              <div className="min-w-40 flex-1">
+                <Select aria-label="Personnage de la variante" value={variant.speakerId === undefined ? "" : (variant.speakerId ?? "")}
+                  options={[{ value: "", label: "Comme le repli" }, ...doc.characters.map((c) => ({ value: c.id, label: c.name }))]}
+                  onValue={(speakerId) => setVariant(i, withOptional(variant, { speakerId: speakerId ? speakerId : undefined }))} />
+              </div>
+            )}
+          </div>
+          <textarea aria-label={`Texte de la variante ${i + 1}`} rows={2} maxLength={2000} className={cn(inputClass, "field-sizing-content min-h-16 py-2 leading-relaxed")} value={variant.text} onChange={(e) => setVariant(i, { ...variant, text: e.target.value })} />
+          <ConditionsEditor title="Si" conditions={variant.conditions} onChange={(conditions) => setVariant(i, { ...variant, conditions })} />
+        </div>
+      ))}
+      <Btn icon="plus" className="self-start" onClick={() => set({ ...node, variants: [...variants, { conditions: [], text: node.text }] })}>Ajouter une variante</Btn>
+    </Fold>
   );
 }
 
@@ -79,6 +115,13 @@ function ChoiceFields({ node, set }: { node: ChoiceNode; set: (n: StoryNode) => 
                 }} />
               </div>
               <Next><TargetSelect label={`Suite de l'option ${i + 1}`} selfId={node.id} value={c.next} onChange={(next) => next && setChoice(c.id, { ...c, next })} /></Next>
+              <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm">
+                <input type="checkbox" checked={!!c.important} onChange={(e) => setChoice(c.id, withOptional(c, { important: e.target.checked }))} className="size-4 accent-sun-400" />
+                <span className="flex items-center gap-1.5">
+                  <Icon name="diamond" className={cn("size-3.5", c.important ? "text-sun-400" : "text-cream-400")} />
+                  Choix important
+                </span>
+              </label>
               <Fold label="Conséquences et conditions" count={rules}>
                 <EffectsEditor effects={c.effects} onChange={(effects) => setChoice(c.id, withOptional(c, { effects }))} />
                 <ConditionsEditor conditions={c.conditions} onChange={(conditions) => setChoice(c.id, withOptional(c, { conditions }))} />

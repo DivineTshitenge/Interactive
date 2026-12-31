@@ -1,9 +1,9 @@
 import type { AssetKey, Id, IsoDate } from "@/domain/common";
 import type { Character, CharacterVisuals, Story, StoryMetadata, StoryStatus } from "@/domain/story";
-import type { ChapterScript, PlayerSetup, StoryNarrative } from "@/engine/narrative/types";
+import type { ChapterScript, NamedStoryEntry, PlayerSetup, StoryNarrative, StoryVariableDefinition } from "@/engine/narrative/types";
 import { DEFAULT_RELATIONSHIP_STATS, type Relationships } from "@/engine/relationships";
 import type { CharacterAppearance } from "@/engine/wardrobe/types";
-import { collectFlags, withOrder } from "./script";
+import { collectEvents, collectFacts, collectFlags, withOrder } from "./script";
 
 /** Copie de travail d'une histoire, telle qu'échangée avec les fonctions SQL du Studio. */
 
@@ -39,6 +39,12 @@ export interface NarrativeRules extends Pick<StoryNarrative, "stats" | "relation
   initialRelationships: Relationships;
   /** Variables vrai/faux déclarées pour l'éditeur. Le moteur n'a besoin que de leur identifiant. */
   flags: FlagDefinition[];
+  /** Variables d'histoire typées (nombre, booléen, texte). */
+  variables: StoryVariableDefinition[];
+  /** Événements nommés, notés par `record_event`. */
+  events: NamedStoryEntry[];
+  /** Faits que les personnages peuvent apprendre. */
+  facts: NamedStoryEntry[];
   playerSetup?: PlayerSetup;
 }
 
@@ -115,7 +121,7 @@ export function uniqueSlug(base: string, taken: Iterable<string>): string {
 }
 
 export function emptyRules(): NarrativeRules {
-  return { stats: [], relationshipStats: DEFAULT_RELATIONSHIP_STATS.map((s) => ({ ...s })), initialRelationships: {}, endings: [], flags: [] };
+  return { stats: [], relationshipStats: DEFAULT_RELATIONSHIP_STATS.map((s) => ({ ...s })), initialRelationships: {}, endings: [], flags: [], variables: [], events: [], facts: [] };
 }
 
 export function createStory(title: string, takenSlugs: Iterable<string> = []): StudioStory {
@@ -189,10 +195,16 @@ export function duplicateStory(source: StudioStory, takenSlugs: Iterable<string>
 export function normalizeStory(raw: StudioStory): StudioStory {
   const rules: Partial<NarrativeRules> = raw.rules ?? {};
   const chapters = raw.chapters.map((c) => ({ ...c, script: c.script && withOrder(c.script) }));
+  const scripts = chapters.flatMap((c) => c.script ?? []);
   const flags = [...(rules.flags ?? [])];
-  for (const id of collectFlags(chapters.flatMap((c) => c.script ?? []))) {
+  for (const id of collectFlags(scripts)) {
     if (!flags.some((f) => f.id === id)) flags.push({ id, label: id });
   }
+  const named = (list: NamedStoryEntry[] | undefined, used: Id[]) => {
+    const next = [...(list ?? [])];
+    for (const id of used) if (!next.some((e) => e.id === id)) next.push({ id, label: id });
+    return next;
+  };
   return {
     ...raw,
     metadata: raw.metadata ?? {},
@@ -203,6 +215,9 @@ export function normalizeStory(raw: StudioStory): StudioStory {
       initialRelationships: rules.initialRelationships ?? {},
       endings: rules.endings ?? [],
       flags,
+      variables: rules.variables ?? [],
+      events: named(rules.events, collectEvents(scripts)),
+      facts: named(rules.facts, collectFacts(scripts)),
       ...(rules.playerSetup ? { playerSetup: rules.playerSetup } : {}),
     },
   };
@@ -241,6 +256,9 @@ export function fromBundledStory(story: Story, narrative: StoryNarrative | null)
           initialRelationships: narrative.initialRelationships ?? {},
           endings: narrative.endings,
           flags: [],
+          variables: narrative.variables ?? [],
+          events: narrative.events ?? [],
+          facts: narrative.facts ?? [],
           ...(narrative.playerSetup ? { playerSetup: narrative.playerSetup } : {}),
         }
       : emptyRules(),
@@ -308,7 +326,7 @@ export function toStory(doc: StudioStory): Story {
 
 /** Scénario au format du moteur. Par défaut, seuls les chapitres jouables sont inclus. */
 export function toNarrative(doc: StudioStory, include: (c: StudioChapter) => boolean = (c) => c.isAvailable): StoryNarrative {
-  const { stats, relationshipStats, initialRelationships, endings, playerSetup } = doc.rules;
+  const { stats, relationshipStats, initialRelationships, endings, playerSetup, variables, events, facts } = doc.rules;
   return {
     storyId: doc.id,
     schemaVersion: 2,
@@ -318,6 +336,9 @@ export function toNarrative(doc: StudioStory, include: (c: StudioChapter) => boo
     endings,
     chapters: doc.chapters.flatMap((c) => (c.script && include(c) ? [c.script] : [])),
     ...(playerSetup ? { playerSetup } : {}),
+    ...(variables?.length ? { variables } : {}),
+    ...(events?.length ? { events } : {}),
+    ...(facts?.length ? { facts } : {}),
   };
 }
 

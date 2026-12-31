@@ -2,7 +2,8 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import type { Id } from "@/domain/common";
-import type { ChapterScript, Condition, Effect, Scene, StoryNode, Target } from "@/engine/narrative/types";
+import { knowledgeSourceLabels } from "@/config/labels";
+import type { ChapterScript, Condition, Effect, KnowledgeSource, Scene, StoryNode, StoryVariableDefinition, Target } from "@/engine/narrative/types";
 import type { StudioStory } from "@/studio/model";
 import { collectPaths, orderedNodes, orderedScenes } from "@/studio/script";
 import { IconBtn, inputClass, NumberField, optionsOf, Select, type Option } from "../ui";
@@ -75,6 +76,11 @@ function useRefs() {
     stats: doc.rules.stats.map((s) => opt(s.id, s.label)),
     relations: doc.rules.relationshipStats.map((s) => opt(s.id, s.label)),
     flags: doc.rules.flags.map((f) => opt(f.id, f.label)),
+    variableDefs: doc.rules.variables,
+    variables: doc.rules.variables.map((v) => opt(v.id, v.label)),
+    events: doc.rules.events.map((e) => opt(e.id, e.label)),
+    facts: doc.rules.facts.map((f) => opt(f.id, f.label)),
+    sources: optionsOf(knowledgeSourceLabels),
     endings: doc.rules.endings.map((e) => opt(e.id, e.title)),
     scenes: all.map(({ s, group }) => ({ ...opt(s.id, s.title), group })),
     locked: [...all.filter((a) => a.s.locked), ...all.filter((a) => !a.s.locked)].map(({ s, group }) => ({ ...opt(s.id, s.title), group })),
@@ -84,22 +90,42 @@ function useRefs() {
 }
 type Refs = ReturnType<typeof useRefs>;
 
-type StudioEffectType = Exclude<Effect["type"], "record_event" | "grant_knowledge" | "set_variable">;
-type StudioConditionType = Exclude<Condition["type"], "variable" | "event_occurred" | "knows">;
+type StudioEffectType = Effect["type"];
+type StudioConditionType = Condition["type"];
 
 const effectLabels: Record<StudioEffectType, string> = {
-  relationship: "Relation", stat: "Statistique", set_flag: "Variable", unlock_scene: "Débloquer une scène", close_path: "Fermer une voie", trigger_ending: "Déclencher une fin",
+  relationship: "Relation", stat: "Statistique", set_flag: "Drapeau", set_variable: "Variable",
+  record_event: "Événement", grant_knowledge: "Souvenir", unlock_scene: "Débloquer une scène",
+  close_path: "Fermer une voie", trigger_ending: "Déclencher une fin",
 };
 const conditionLabels: Record<StudioConditionType, string> = {
-  relationship: "Relation", stat: "Statistique", flag: "Variable", choice_made: "Choix précédent", scene_visited: "Scène visitée", scene_unlocked: "Scène débloquée",
-  path_closed: "Voie fermée", any: "Au moins une de…", not: "Inverse de…",
+  relationship: "Relation", stat: "Statistique", flag: "Drapeau", variable: "Variable",
+  event_occurred: "Événement", knows: "Sait un fait", choice_made: "Choix précédent",
+  scene_visited: "Scène visitée", scene_unlocked: "Scène débloquée", path_closed: "Voie fermée",
+  any: "Au moins une de…", not: "Inverse de…",
 };
-const effectLabel = (type: Effect["type"]) => (type in effectLabels ? effectLabels[type as StudioEffectType] : type);
-const conditionLabel = (type: Condition["type"]) => (type in conditionLabels ? conditionLabels[type as StudioConditionType] : type);
+const effectLabel = (type: Effect["type"]) => effectLabels[type] ?? type;
+const conditionLabel = (type: Condition["type"]) => conditionLabels[type] ?? type;
 const missing: Partial<Record<string, string>> = {
-  relationship: "Relation (ajoutez un personnage)", stat: "Statistique (à créer dans Règles)", set_flag: "Variable (à créer dans Règles)", flag: "Variable (à créer dans Règles)",
-  close_path: "Voie (nommez-en une sur un choix)", path_closed: "Voie (nommez-en une sur un choix)", trigger_ending: "Fin (à créer dans Règles)", choice_made: "Choix précédent (aucun)",
+  relationship: "Relation (ajoutez un personnage)", stat: "Statistique (à créer dans Règles)",
+  set_flag: "Drapeau (à créer dans Règles)", flag: "Drapeau (à créer dans Règles)",
+  set_variable: "Variable (à créer dans Règles)", variable: "Variable (à créer dans Règles)",
+  record_event: "Événement (à créer dans Règles)", event_occurred: "Événement (à créer dans Règles)",
+  grant_knowledge: "Fait (à créer dans Règles)", knows: "Fait (à créer dans Règles)",
+  close_path: "Voie (nommez-en une sur un choix)", path_closed: "Voie (nommez-en une sur un choix)",
+  trigger_ending: "Fin (à créer dans Règles)", choice_made: "Choix précédent (aucun)",
 };
+
+function variableEffect(def: StoryVariableDefinition): Effect {
+  if (def.kind === "number") return { type: "set_variable", variable: def.id, delta: 1 };
+  return { type: "set_variable", variable: def.id, value: def.initial };
+}
+
+function variableCondition(def: StoryVariableDefinition): Condition {
+  if (def.kind === "number") return { type: "variable", variable: def.id, min: typeof def.initial === "number" ? def.initial : 0 };
+  if (def.kind === "boolean") return { type: "variable", variable: def.id, equals: true };
+  return { type: "variable", variable: def.id, equals: typeof def.initial === "string" ? def.initial : "" };
+}
 
 function makeEffect(type: StudioEffectType, r: Refs): Effect | null {
   const first = (o: Option[]) => o[0]?.value;
@@ -107,6 +133,9 @@ function makeEffect(type: StudioEffectType, r: Refs): Effect | null {
     case "relationship": return first(r.others) && first(r.relations) ? { type, characterId: first(r.others), stat: first(r.relations), delta: 5 } : null;
     case "stat": return first(r.stats) ? { type, stat: first(r.stats), delta: 1 } : null;
     case "set_flag": return first(r.flags) ? { type, flag: first(r.flags), value: true } : null;
+    case "set_variable": return r.variableDefs[0] ? variableEffect(r.variableDefs[0]) : null;
+    case "record_event": return first(r.events) ? { type, eventId: first(r.events) } : null;
+    case "grant_knowledge": return first(r.characters) && first(r.facts) ? { type, characterId: first(r.characters), factId: first(r.facts), source: "told" } : null;
     case "unlock_scene": return first(r.locked) ? { type, sceneId: first(r.locked) } : null;
     case "close_path": return first(r.paths) ? { type, pathId: first(r.paths) } : null;
     case "trigger_ending": return first(r.endings) ? { type, endingId: first(r.endings) } : null;
@@ -119,6 +148,9 @@ function makeCondition(type: StudioConditionType, r: Refs): Condition | null {
     case "relationship": return first(r.others) && first(r.relations) ? { type, characterId: first(r.others), stat: first(r.relations), min: 10 } : null;
     case "stat": return first(r.stats) ? { type, stat: first(r.stats), min: 1 } : null;
     case "flag": return first(r.flags) ? { type, flag: first(r.flags), equals: true } : null;
+    case "variable": return r.variableDefs[0] ? variableCondition(r.variableDefs[0]) : null;
+    case "event_occurred": return first(r.events) ? { type, eventId: first(r.events) } : null;
+    case "knows": return first(r.characters) && first(r.facts) ? { type, characterId: first(r.characters), factId: first(r.facts) } : null;
     case "scene_visited":
     case "scene_unlocked": return first(r.scenes) ? { type, sceneId: first(r.scenes) } : null;
     case "path_closed": return first(r.paths) ? { type, pathId: first(r.paths) } : null;
@@ -129,7 +161,7 @@ function makeCondition(type: StudioConditionType, r: Refs): Condition | null {
     }
     case "any": return { type, conditions: [] };
     case "not": {
-      const inner = (["flag", "stat", "relationship", "scene_visited"] as const).map((t) => makeCondition(t, r)).find(Boolean);
+      const inner = (["flag", "stat", "relationship", "scene_visited", "variable", "event_occurred", "knows"] as const).map((t) => makeCondition(t, r)).find(Boolean);
       return inner ? { type, condition: inner } : null;
     }
   }
@@ -190,8 +222,38 @@ export function EffectsEditor({ effects = [], onChange, title = "Conséquences" 
           )}
           {e.type === "set_flag" && (
             <>
-              <Cell><Select aria-label="Variable" value={e.flag} options={r.flags} onValue={(flag) => set(i, { ...e, flag })} /></Cell>
+              <Cell><Select aria-label="Drapeau" value={e.flag} options={r.flags} onValue={(flag) => set(i, { ...e, flag })} /></Cell>
               <BoolSelect value={e.value} onChange={(value) => set(i, { ...e, value })} yes="Vrai" no="Faux" />
+            </>
+          )}
+          {e.type === "set_variable" && (() => {
+            const def = r.variableDefs.find((v) => v.id === e.variable);
+            return (
+              <>
+                <Cell><Select aria-label="Variable" value={e.variable} options={r.variables} onValue={(variable) => {
+                  const next = r.variableDefs.find((v) => v.id === variable);
+                  set(i, next ? variableEffect(next) : { ...e, variable });
+                }} /></Cell>
+                {def?.kind === "number" && (
+                  <>
+                    <Cell w="w-32"><Select aria-label="Opération" value={e.value !== undefined ? "set" : "add"} options={[{ value: "add", label: "Ajouter" }, { value: "set", label: "Fixer à" }]}
+                      onValue={(m) => set(i, m === "set" ? { type: "set_variable", variable: e.variable, value: typeof e.delta === "number" ? e.delta : 0 } : { type: "set_variable", variable: e.variable, delta: typeof e.value === "number" ? e.value : 0 })} /></Cell>
+                    <Cell w="w-20"><NumberField aria-label="Valeur" value={typeof (e.value ?? e.delta) === "number" ? (e.value as number | undefined) ?? e.delta : 0} onValue={(v) => set(i, e.value !== undefined ? { type: "set_variable", variable: e.variable, value: v ?? 0 } : { type: "set_variable", variable: e.variable, delta: v ?? 0 })} /></Cell>
+                  </>
+                )}
+                {def?.kind === "boolean" && <BoolSelect value={e.value === true} onChange={(value) => set(i, { type: "set_variable", variable: e.variable, value })} yes="Vrai" no="Faux" />}
+                {def?.kind === "text" && (
+                  <Cell><input aria-label="Valeur" className={inputClass} value={typeof e.value === "string" ? e.value : ""} maxLength={120} onChange={(ev) => set(i, { type: "set_variable", variable: e.variable, value: ev.target.value })} /></Cell>
+                )}
+              </>
+            );
+          })()}
+          {e.type === "record_event" && <Cell><Select aria-label="Événement" value={e.eventId} options={r.events} onValue={(eventId) => set(i, { ...e, eventId })} /></Cell>}
+          {e.type === "grant_knowledge" && (
+            <>
+              <Cell><Select aria-label="Personnage" value={e.characterId} options={r.characters} onValue={(characterId) => set(i, { ...e, characterId })} /></Cell>
+              <Cell><Select aria-label="Fait" value={e.factId} options={r.facts} onValue={(factId) => set(i, { ...e, factId })} /></Cell>
+              <Cell><Select aria-label="Source" value={e.source} options={r.sources} onValue={(source) => set(i, { ...e, source: source as KnowledgeSource })} /></Cell>
             </>
           )}
           {e.type === "unlock_scene" && <Cell><Select aria-label="Scène" value={e.sceneId} options={r.scenes} onValue={(sceneId) => set(i, { ...e, sceneId })} /></Cell>}
@@ -249,8 +311,45 @@ function ConditionRow({ c, onChange, onRemove }: { c: Condition; onChange: (c: C
       )}
       {c.type === "flag" && (
         <>
-          <Cell><Select aria-label="Variable" value={c.flag} options={r.flags} onValue={(flag) => onChange({ ...c, flag })} /></Cell>
+          <Cell><Select aria-label="Drapeau" value={c.flag} options={r.flags} onValue={(flag) => onChange({ ...c, flag })} /></Cell>
           <BoolSelect value={c.equals} onChange={(equals) => onChange({ ...c, equals })} yes="Vrai" no="Faux" />
+        </>
+      )}
+      {c.type === "variable" && (() => {
+        const def = r.variableDefs.find((v) => v.id === c.variable);
+        return (
+          <>
+            <Cell><Select aria-label="Variable" value={c.variable} options={r.variables} onValue={(variable) => {
+              const next = r.variableDefs.find((v) => v.id === variable);
+              onChange(next ? variableCondition(next) : { ...c, variable });
+            }} /></Cell>
+            {def?.kind === "number" && <Range c={c} onChange={onChange} />}
+            {def?.kind === "boolean" && <BoolSelect value={c.equals !== false} onChange={(equals) => onChange({ ...c, equals })} yes="Vrai" no="Faux" />}
+            {def?.kind === "text" && (
+              <Cell><input aria-label="Valeur" className={inputClass} value={typeof c.equals === "string" ? c.equals : ""} maxLength={120} onChange={(e) => onChange({ ...c, equals: e.target.value })} /></Cell>
+            )}
+          </>
+        );
+      })()}
+      {c.type === "event_occurred" && (
+        <>
+          <Cell><Select aria-label="Événement" value={c.eventId} options={r.events} onValue={(eventId) => onChange({ ...c, eventId })} /></Cell>
+          <BoolSelect value={c.equals ?? true} onChange={(equals) => onChange({ ...c, equals })} yes="Survenu" no="Pas survenu" />
+        </>
+      )}
+      {c.type === "knows" && (
+        <>
+          <Cell><Select aria-label="Personnage" value={c.characterId} options={r.characters} onValue={(characterId) => onChange({ ...c, characterId })} /></Cell>
+          <Cell><Select aria-label="Fait" value={c.factId} options={r.facts} onValue={(factId) => onChange({ ...c, factId })} /></Cell>
+          <Cell><Select aria-label="Source" value={c.source ?? ""} options={[{ value: "", label: "N'importe" }, ...r.sources]} onValue={(source) => {
+            if (source) onChange({ ...c, source: source as KnowledgeSource });
+            else {
+              const next = { ...c };
+              delete next.source;
+              onChange(next);
+            }
+          }} /></Cell>
+          <BoolSelect value={c.equals ?? true} onChange={(equals) => onChange({ ...c, equals })} yes="Sait" no="Ignore" />
         </>
       )}
       {(c.type === "scene_visited" || c.type === "scene_unlocked") && (

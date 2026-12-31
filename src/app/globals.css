@@ -27,6 +27,9 @@
   --color-cream-300: #c9bcae;
   --color-cream-400: #a3978c;
 
+  --color-plum-400: #a142a1;
+  --color-sun-400: #ffc00e;
+
   --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Animations d'entrée en CSS : le contenu reste visible sans JavaScript. */

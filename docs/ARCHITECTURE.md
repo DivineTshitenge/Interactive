@@ -21,8 +21,9 @@ src/app  →  src/components  →  src/data  →  src/services
 | Module | Rôle |
 | --- | --- |
 | `engine/narrative` | Format (`types.ts`), déroulement (`startChapter`, `advance`, `choose`), scènes et validation (`validateNarrative`) |
-| `engine/dialogue` | Préparation des répliques et mise en avant du personnage qui parle |
+| `engine/dialogue` | Préparation des répliques, variantes, mise en avant du personnage qui parle |
 | `engine/choices` | Conditions, effets, disponibilité des choix et description des conséquences |
+| `engine/memory` | Variables typées, événements et souvenirs de personnages |
 | `engine/stats` | Statistiques numériques bornées |
 | `engine/relationships` | Statistiques relationnelles par personnage |
 | `engine/progression` | Partie complète sur plusieurs chapitres, reprise et rejouabilité |
@@ -44,9 +45,16 @@ Un lien `next` vise un nœud de la scène (`"n2"`), une autre scène (`{ "sceneI
 | Débloquer une scène `locked` | `{ "type": "unlock_scene", "sceneId": "loge" }` |
 | Fermer une possibilité | `{ "type": "close_path", "pathId": "police" }`, qui bloque les choix et scènes portant ce `pathId` |
 | Déclencher une fin | `{ "type": "trigger_ending", "endingId": "depart" }` |
-| Mémoriser un fait | `{ "type": "set_flag", "flag": "verite", "value": true }` |
+| Mémoriser un drapeau | `{ "type": "set_flag", "flag": "verite", "value": true }` |
+| Variable d'histoire | `{ "type": "set_variable", "variable": "tension", "delta": 1 }` ou `"value"` |
+| Événement | `{ "type": "record_event", "eventId": "lettre-ouverte" }` |
+| Souvenir | `{ "type": "grant_knowledge", "factId": "secret", "characterId": "lea", "source": "told" }` (`witnessed`, `told` ou `present`). Un personnage absent de la scène ne l'apprend pas. |
 
-Les conditions portent sur ces mêmes éléments, sur les scènes visitées et sur les choix passés, et se combinent avec `any` et `not`.
+Les champs `variables`, `events` et `facts` du `StoryNarrative` sont facultatifs : les histoires déjà publiées restent valides. Les statistiques et relations restent exposées comme variables.
+
+Un dialogue peut porter des `variants` : la première dont les conditions passent est jouée, sinon le texte de repli. Un choix peut porter `important` : le lecteur affiche alors un repère discret, sans exposer les conséquences.
+
+Les conditions portent sur ces mêmes éléments, sur les scènes visitées, sur les choix passés (y compris d'un autre chapitre), sur une variable, un événement survenu ou un personnage qui connaît un fait, et se combinent avec `any` et `not`.
 Une scène verrouillable atteinte autrement que par un choix doit déclarer `fallbackSceneId`.
 
 Les nouveaux scénarios s'écrivent dans le Studio ([STUDIO.md](STUDIO.md)). Pour ajouter un scénario embarqué : créer le fichier JSON, l'inscrire dans `narratives/index.ts`, passer les chapitres concernés à `isAvailable: true`, puis lancer `npm test`.
@@ -54,8 +62,10 @@ Les nouveaux scénarios s'écrivent dans le Studio ([STUDIO.md](STUDIO.md)). Pou
 ### Progression et sauvegardes
 
 `StoryProgress` retient le chapitre et la scène en cours, les chapitres terminés et les fins obtenues.
-Son `checkpoint` contient les choix, relations, statistiques, scènes débloquées et voies fermées, conservés d'un chapitre à l'autre.
+Son `checkpoint` contient les choix, relations, statistiques, scènes débloquées, voies fermées, variables, événements et souvenirs, conservés d'un chapitre à l'autre.
 `chapterEntries` garde l'état à l'entrée de chaque chapitre pour pouvoir le rejouer.
+
+Chaque partie (`story_playthroughs`) a son propre état. Deux parties du même joueur ne partagent ni relations, ni souvenirs, ni position. Les fins déjà obtenues restent au niveau du joueur et de l'histoire. `apply_playthrough_choice` (Postgres) verrouille la partie, vérifie le nœud et le choix, applique uniquement les effets déclarés, puis écrit choix, variables, événements et souvenirs dans la même transaction. Les visiteurs sans compte suivent le même modèle en local.
 
 `src/data/progress/` :
 
@@ -91,7 +101,7 @@ La mise en place, les migrations et les politiques RLS sont décrites dans [SUPA
 - `src/components/providers/account-provider.tsx` : session et profil partagés par l'interface.
 - `supabase/migrations/` : schéma SQL.
 
-Tables des joueurs : `profiles`, `story_progress` et `story_progress_backups`.
+Tables des joueurs : `profiles`, `story_progress`, `story_progress_backups`, `story_playthroughs`, `playthrough_choices`, `playthrough_variables`, `playthrough_events` et `playthrough_knowledge`.
 Tables du Studio : `user_roles`, `categories`, `stories`, `story_categories`, `characters`, `chapters`, `published_stories`, `catalog_overrides`, `admin_activity` et `media_assets` (voir [STUDIO.md](STUDIO.md)).
 Les histoires embarquées restent dans `src/data/local/seed/` ; `story_progress.story_id` reprend l'identifiant de l'histoire.
 

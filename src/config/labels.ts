@@ -1,6 +1,6 @@
 import type { StoryStatus } from "@/domain/story";
 import type { MediaCategory } from "@/data/supabase/media-repository";
-import type { Ambiance, EndingKind } from "@/engine/narrative/types";
+import type { Ambiance, EndingKind, KnowledgeSource, StoryVariableKind } from "@/engine/narrative/types";
 import type { EditorialStatus } from "@/studio/model";
 import type { Currency } from "@/engine/economy/types";
 import type { LayerDepth, WardrobeCategory } from "@/engine/wardrobe/types";
@@ -46,6 +46,18 @@ export const endingKindLabels: Record<EndingKind, string> = {
   neutral: "Fin douce-amère",
   bad: "Fin sombre",
   secret: "Fin secrète",
+};
+
+export const knowledgeSourceLabels: Record<KnowledgeSource, string> = {
+  witnessed: "A vu",
+  told: "On lui a dit",
+  present: "Était présent",
+};
+
+export const variableKindLabels: Record<StoryVariableKind, string> = {
+  number: "Nombre",
+  boolean: "Vrai / faux",
+  text: "Texte",
 };
 
 export const currencyLabels: Record<Currency, string> = {

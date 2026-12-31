@@ -25,7 +25,7 @@ const steps: { status: EditorialStatus; text: string }[] = [
 
 export function issueLocation(issue: Issue): EditorLocation {
   if (issue.chapterId) return { tab: issue.sceneId ? "scenario" : "chapitres", chapterId: issue.chapterId, sceneId: issue.sceneId, nodeId: issue.nodeId };
-  if (/fin|statistique/i.test(issue.message)) return { tab: "regles" };
+  if (/fin|statistique|variable|événement|fait|drapeau/i.test(issue.message)) return { tab: "regles" };
   if (/chapitre/i.test(issue.message)) return { tab: "chapitres" };
   return { tab: "infos" };
 }
