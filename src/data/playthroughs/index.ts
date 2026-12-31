@@ -10,21 +10,36 @@ import { createSupabasePlaythroughRepository } from "./supabase-repository";
 import type { PlaythroughRepository, PlaythroughResult, StoryPlaythrough } from "./types";
 
 export { playthroughPosition } from "./types";
-export { knowledgeOf, playthroughToProgress, relationshipsOf } from "./state";
+export { hydratePlaythrough, keepPresentation, knowledgeOf, playthroughToProgress, relationshipsOf } from "./state";
 export { createLocalPlaythroughRepository, LOCAL_PLAYTHROUGH_PREFIX } from "./local-repository";
 export { createSupabasePlaythroughRepository } from "./supabase-repository";
+export {
+  libraryProgressFrom,
+  openReaderPlaythrough,
+  progressFromPlaythrough,
+  startReaderPlaythrough,
+  visibleJournalVariables,
+} from "./reader";
 export type { PlaythroughChoice, PlaythroughRepository, PlaythroughResult, PlaythroughSetup, PlaythroughVariable, StoryPlaythrough } from "./types";
+export type { ReaderOpening, VisibleJournalVariable } from "./reader";
 
 export type NarrativeLookup = (storyId: Id) => StoryNarrative | null;
 
 let local: PlaythroughRepository | null = null;
 let account: PlaythroughRepository | null = null;
 let localLookup: NarrativeLookup = () => null;
+const narratives = new Map<Id, StoryNarrative>();
 
 /** Enregistre le catalogue local, pour que les visiteurs sans compte jouent le même modèle. */
 export function setPlaythroughNarratives(lookup: NarrativeLookup) {
   localLookup = lookup;
   local = null;
+}
+
+/** Ajoute le scénario courant au registre local, sans remplacer les parties déjà stockées. */
+export function registerPlaythroughNarrative(narrative: StoryNarrative) {
+  narratives.set(narrative.storyId, narrative);
+  localLookup = (id) => narratives.get(id) ?? null;
 }
 
 export function getLocalPlaythroughRepository(): PlaythroughRepository {

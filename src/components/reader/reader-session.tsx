@@ -7,10 +7,16 @@ import { useAccount } from "@/components/providers/account-provider";
 import { AssetImage } from "@/components/ui/asset-image";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import {
+  getPlaythroughRepository,
+  openReaderPlaythrough,
+  registerPlaythroughNarrative,
+  startReaderPlaythrough,
+  type StoryPlaythrough,
+} from "@/data/playthroughs";
 import { getAccountProgress } from "@/data/progress";
 import type { Id } from "@/domain/common";
-import { needsPlayerSetup } from "@/engine/narrative/presentation";
-import { openStory, startStory, type PlaySetup, type StoryProgress } from "@/engine/progression";
+import { startStory, type PlaySetup, type StoryProgress } from "@/engine/progression";
 import { PlayerSetup } from "./player-setup";
 import { StoryReader, type StoryReaderProps } from "./story-reader";
 
@@ -19,7 +25,7 @@ type Opening =
   | { kind: "failed" }
   | { kind: "decide" }
   | { kind: "setup" }
-  | { kind: "ready"; initial: StoryProgress; revision: number; generation: number };
+  | { kind: "ready"; initial: StoryProgress; revision: number; playthrough: StoryPlaythrough | null; generation: number };
 
 function Frame({ background, busy, children }: { background: string; busy?: boolean; children: ReactNode }) {
   return (
@@ -57,6 +63,7 @@ function PlayerSession(props: StoryReaderProps & { playerId: Id }) {
 
   useEffect(() => {
     let cancelled = false;
+    registerPlaythroughNarrative(narrative);
     const store = getProgressStore(playerId);
     void (async () => {
       await store.refresh();
@@ -79,15 +86,39 @@ function PlayerSession(props: StoryReaderProps & { playerId: Id }) {
         url.searchParams.delete("chapitre");
         window.history.replaceState(null, "", url);
       }
+
       const saved = store.find(narrative.storyId);
-      if (!saved && needsPlayerSetup(narrative, props.cast.some((c) => c.isPlayable))) {
-        setOpening({ kind: "setup" });
+      const opened = await openReaderPlaythrough({
+        narrative,
+        playerId,
+        playthroughs: getPlaythroughRepository(playerId),
+        saved,
+        requestedChapterId: requested,
+        hasPlayable: props.cast.some((c) => c.isPlayable),
+        now: new Date().toISOString(),
+      });
+      if (cancelled) return;
+      if (opened.kind === "failed") return setOpening({ kind: "failed" });
+      if (opened.kind === "setup") return setOpening({ kind: "setup" });
+
+      if (opened.playthrough && store.scope === "device") {
+        const result = await store.save(opened.progress, opened.revision);
+        if (cancelled) return;
+        setOpening({
+          kind: "ready",
+          initial: opened.progress,
+          revision: result.ok ? result.record.revision : opened.revision,
+          playthrough: opened.playthrough,
+          generation: attempt.n,
+        });
         return;
       }
+
       setOpening({
         kind: "ready",
-        initial: openStory(narrative, saved?.progress ?? null, new Date().toISOString(), requested),
-        revision: saved?.revision ?? 0,
+        initial: opened.progress,
+        revision: opened.revision,
+        playthrough: opened.playthrough,
         generation: attempt.n,
       });
     })();
@@ -125,15 +156,29 @@ function PlayerSession(props: StoryReaderProps & { playerId: Id }) {
     case "setup":
       return props.catalog ? (
         <PlayerSetup narrative={narrative} cast={props.cast} catalog={props.catalog} background={fallbackBackground} onReady={(setup: PlaySetup) => {
-          const initial = startStory(narrative, new Date().toISOString(), null, setup);
-          void getProgressStore(playerId).save(initial, 0).then((result) => {
-            setOpening({ kind: "ready", initial, revision: result.ok ? result.record.revision : 0, generation: attempt.n });
-          });
+          void (async () => {
+            registerPlaythroughNarrative(narrative);
+            const store = getProgressStore(playerId);
+            const saved = store.find(narrative.storyId);
+            const started = await startReaderPlaythrough(getPlaythroughRepository(playerId), playerId, narrative, setup, saved);
+            if (started.kind === "failed") {
+              setOpening({ kind: "failed" });
+              return;
+            }
+            const result = store.scope === "device" ? await store.save(started.progress, started.revision) : { ok: true as const, record: { revision: started.revision } };
+            setOpening({
+              kind: "ready",
+              initial: started.progress,
+              revision: result.ok ? result.record.revision : started.revision,
+              playthrough: started.playthrough,
+              generation: attempt.n,
+            });
+          })();
         }} />
       ) : (
         <StoryReader {...props} initial={startStory(narrative, new Date().toISOString())} initialRevision={0} onReload={() => reopen()} />
       );
     case "ready":
-      return <StoryReader key={opening.generation} {...props} initial={opening.initial} initialRevision={opening.revision} onReload={() => reopen()} />;
+      return <StoryReader key={opening.generation} {...props} initial={opening.initial} initialRevision={opening.revision} initialPlaythrough={opening.playthrough} onReload={() => reopen()} />;
   }
 }

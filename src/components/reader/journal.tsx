@@ -8,6 +8,7 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 import type { Id } from "@/domain/common";
 import { findScene, getChapter } from "@/engine/narrative/scenes";
 import type { ChoiceRecord, GameState, StoryNarrative } from "@/engine/narrative/types";
+import { visibleJournalVariables } from "@/data/playthroughs/reader";
 import type { StoryProgress } from "@/engine/progression";
 import { getAffinity } from "@/engine/relationships";
 import { getStat, statRatio, type StatDefinition } from "@/engine/stats";
@@ -63,6 +64,7 @@ export function Journal({ narrative, progress, state, cast, saveNotice, onRestar
 
   const stats = narrative.stats.filter((s) => !s.hidden);
   const relationStats = narrative.relationshipStats.filter((s) => !s.hidden);
+  const variables = visibleJournalVariables(narrative, state);
   const relations = cast.filter((c) => state.relationships[c.id]);
   const unlocked = state.unlockedScenes.flatMap((id) => findScene(narrative, id) ?? []);
   const choices = state.history.flatMap((h) => choiceLabel(narrative, h) ?? []);
@@ -89,6 +91,19 @@ export function Journal({ narrative, progress, state, cast, saveNotice, onRestar
             <div className="flex flex-col gap-3">
               {stats.map((s) => <Gauge key={s.id} definition={s} value={getStat(state.stats, s)} />)}
             </div>
+          </Block>
+        )}
+
+        {variables.length > 0 && (
+          <Block title="Notes">
+            <ul className="flex flex-col gap-2 text-sm">
+              {variables.map((variable) => (
+                <li key={variable.id} className="flex justify-between gap-3 rounded-2xl bg-ink-800 px-4 py-3">
+                  <span className="text-cream-300">{variable.label}</span>
+                  <span className="font-semibold tabular-nums">{String(variable.value)}</span>
+                </li>
+              ))}
+            </ul>
           </Block>
         )}
 
@@ -139,7 +154,7 @@ export function Journal({ narrative, progress, state, cast, saveNotice, onRestar
         <div className="mt-8 flex flex-col gap-2">
           {confirming ? (
             <>
-              <p className="text-sm text-cream-300">Vos choix et relations seront effacés. Les fins déjà obtenues restent acquises.</p>
+              <p className="text-sm text-cream-300">Une nouvelle partie va commencer. L&apos;ancienne sera mise de côté, sans être effacée. Les fins déjà obtenues restent acquises.</p>
               <Button onClick={onRestart}>Confirmer</Button>
               <Button variant="ghost" onClick={() => setConfirming(false)}>Annuler</Button>
             </>
